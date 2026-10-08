@@ -1,0 +1,35 @@
+﻿.select-dropdown{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;font-family:var(--font-family-body);color:#292b26}
+.select-dropdown-label{font-size:var(--font-size-body-small);font-weight:var(--font-weight-semibold);line-height:1.35;color:#54584f}
+.select-dropdown-control{position:relative;display:flex;align-items:center;min-width:0;min-height:45px;border:1px solid #dfe2d9;border-radius:11px;background:#fff;transition:border-color .18s,box-shadow .18s,background-color .18s}
+.select-dropdown-control:hover{border-color:#b9c1ad}
+.select-dropdown-control:focus-within,.select-dropdown-control.is-open{border-color:#91ad66;box-shadow:0 0 0 3px #b8d88b35}
+.select-dropdown-control.has-error{border-color:#c76d68}
+.select-dropdown-control.has-error:focus-within,.select-dropdown-control.has-error.is-open{box-shadow:0 0 0 3px #c76d6824}
+.select-dropdown-control.is-disabled{background:#f3f4f1;border-color:#e5e7e1;cursor:not-allowed}
+.select-dropdown-prefix{flex:0 0 auto;display:grid;place-items:center;color:#899c68;margin-left:12px}
+.select-dropdown-trigger{width:100%;min-width:0;min-height:43px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:inherit;text-align:left;font:var(--font-weight-medium) var(--font-size-body-small) var(--font-family-body);cursor:pointer}
+.select-dropdown-prefix+.select-dropdown-trigger{padding-left:8px}
+.select-dropdown-trigger:focus{outline:0}
+.select-dropdown-trigger:disabled{color:#989b93;cursor:not-allowed}
+.select-dropdown-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.select-dropdown-value.is-placeholder{color:#92968b;font-weight:var(--font-weight-regular)}
+.select-dropdown-chevron{flex:0 0 auto;color:#737b68;transition:transform .18s ease}
+.select-dropdown-control.is-open .select-dropdown-chevron{transform:rotate(180deg)}
+.select-dropdown-clear{flex:0 0 auto;width:25px;height:25px;margin-right:8px;border:0;border-radius:50%;background:#f1f3ed;color:#72776b;font:var(--font-weight-regular) var(--font-size-symbol)/1 var(--font-family-body);cursor:pointer}
+.select-dropdown-clear:hover{background:#e8ecdf;color:#43493b}
+.select-dropdown-menu{position:absolute;z-index:30;top:calc(100% + 8px);left:0;right:0;overflow:hidden;border:1px solid #e5e8df;border-radius:12px;background:#fff;box-shadow:0 16px 25px #26301b1c;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-5px);transition:opacity .16s ease,transform .16s ease,visibility .16s ease}
+.select-dropdown-menu[data-open="true"]{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
+.select-dropdown-search{padding:8px 10px;border-bottom:1px solid #eff0ec}
+.select-dropdown-search input{width:100%;height:36px;padding:0 10px;border:1px solid #e4e7df;border-radius:8px;background:#fafbf9;color:#292b26;font:var(--font-weight-regular) var(--font-size-body-small) var(--font-family-body);outline:0}
+.select-dropdown-search input:focus{border-color:#91ad66;box-shadow:0 0 0 2px #b8d88b35}
+.select-dropdown-options{max-height:250px;overflow-y:auto;padding:5px;overscroll-behavior:contain}
+.select-dropdown-option{min-height:39px;display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;color:#3d4139;font-size:var(--font-size-body-small);font-weight:var(--font-weight-medium);cursor:pointer;transition:background-color .12s,color .12s}
+.select-dropdown-option:hover,.select-dropdown-option.is-active{background:#f1f6e8;color:#344523}
+.select-dropdown-option[aria-selected="true"]{font-weight:var(--font-weight-semibold)}
+.select-dropdown-option.is-disabled{color:#a7aaa2;cursor:not-allowed}
+.select-dropdown-option-icon{display:grid;place-items:center;color:#82975f}
+.select-dropdown-check{margin-left:auto;color:#739947}
+.select-dropdown-empty{margin:0;padding:14px 10px;color:#858980;font-size:var(--font-size-body-small)}
+.select-dropdown-error{color:#ac4e49;font-size:var(--font-size-label);font-weight:var(--font-weight-medium)}
+@media(prefers-reduced-motion:reduce){.select-dropdown-control,.select-dropdown-chevron,.select-dropdown-menu,.select-dropdown-option{transition:none}}
+

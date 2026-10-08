@@ -1,0 +1,46 @@
+.doctor-appointments-main{padding-top:34px}
+.doctor-appointments-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px}
+.doctor-appointments-heading h1{margin:8px 0 6px;color:#292b26;font:var(--font-weight-semibold) var(--font-size-page-title)/1.1 var(--font-family-heading);letter-spacing:-1.1px}
+.doctor-appointments-heading p{margin:0;color:#7f8379;font-size:var(--font-size-body-small);line-height:1.6}
+.doctor-appointments-heading .doctor-demo-note{margin:0}
+.doctor-appointments-stats{margin-top:20px}
+.doctor-appointments-panel{margin-top:20px;padding:20px;border:1px solid #eceee8;border-radius:15px;background:#fff;box-shadow:0 7px 22px #23251d08}
+.doctor-appointments-toolbar{display:grid;grid-template-columns:minmax(130px,1fr) minmax(180px,1.4fr) minmax(145px,.9fr) minmax(130px,.8fr);align-items:end;gap:12px;padding-bottom:17px;border-bottom:1px solid #eff0ec}
+.doctor-appointments-toolbar>div:first-child h2{margin:0;color:#30332c;font:var(--font-weight-semibold) var(--font-size-subheading)/1.2 var(--font-family-heading)}
+.doctor-appointments-toolbar>div:first-child>span{display:block;margin-top:5px;color:#858980;font-size:var(--font-size-caption)}
+.doctor-appointments-search{min-width:0;height:42px;padding:0 11px;display:flex;align-items:center;gap:8px;border:1px solid #dfe2d9;border-radius:10px;color:#839568;background:#fff}
+.doctor-appointments-search:focus-within{border-color:#91ad66;box-shadow:0 0 0 3px #b8d88b35}
+.doctor-appointments-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#30332c;font:var(--font-weight-regular) var(--font-size-label) var(--font-family-body)}
+.doctor-appointments-search input::placeholder{color:#92968b}
+.doctor-appointments-filter{min-width:0}
+.doctor-appointments-filter .select-dropdown{gap:4px}
+.doctor-appointments-filter .select-dropdown-label{font-size:var(--font-size-caption)}
+.doctor-appointments-filter .select-dropdown-control{min-height:42px;border-radius:10px}
+.doctor-appointments-filter .select-dropdown-trigger{min-height:40px;font-size:var(--font-size-label)}
+.doctor-appointments-panel>.doctor-appointment-list{padding-top:15px}
+.doctor-appointments-page .doctor-appointment-card{padding:15px}
+.doctor-appointments-page .doctor-appointment-actions{justify-content:flex-start;margin-left:53px}
+.doctor-appointments-page .doctor-appointment-meta{gap:9px 18px}
+.doctor-appointments-page .doctor-demo-note>b,.doctor-appointments-page .doctor-demo-note>span{padding:4px 7px;border-radius:5px;background:#f0f3ec;color:#708550;font-size:var(--font-size-micro);font-weight:var(--font-weight-bold);letter-spacing:.6px}
+.doctor-appointments-backdrop{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:18px;background:#22261f75;overflow-y:auto}
+.doctor-appointments-dialog{position:relative;width:min(100%,520px);max-height:min(90vh,760px);overflow-y:auto;padding:25px;border:1px solid #eceee8;border-radius:17px;background:#fff;box-shadow:0 25px 70px #1117;color:#30332c}
+.doctor-appointments-dialog h2{margin:8px 38px 12px 0;font:var(--font-weight-semibold) var(--font-size-subheading)/1.2 var(--font-family-heading)}
+.doctor-dialog-close{position:absolute;right:17px;top:17px;width:34px;height:34px;display:grid;place-items:center;border:1px solid #e8ebe4;border-radius:50%;background:#fff;color:#62675d}
+.doctor-dialog-close:hover{background:#f5f7f1}
+.doctor-detail-list{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin:18px 0 0}
+.doctor-detail-list>div{min-width:0;padding:12px 0;border-top:1px solid #eff0ec}
+.doctor-detail-list dt{color:#858980;font-size:var(--font-size-caption)}
+.doctor-detail-list dd{margin:5px 0 0;color:#42463d;font-size:var(--font-size-label);line-height:1.5;overflow-wrap:anywhere}
+.doctor-detail-wide{grid-column:1/-1}
+.doctor-dialog-demo-note{margin:16px 0 0;color:#8a8e84;font-size:var(--font-size-caption);line-height:1.5}
+.doctor-dialog-intro{margin:-4px 0 17px;color:#858980;font-size:var(--font-size-label);line-height:1.55}
+.doctor-dialog-field{display:flex;flex-direction:column;gap:6px;margin-top:13px;color:#54584f;font-size:var(--font-size-label);font-weight:var(--font-weight-semibold)}
+.doctor-dialog-field input,.doctor-dialog-field textarea{width:100%;min-height:42px;padding:9px 11px;border:1px solid #dfe2d9;border-radius:10px;background:#fff;color:#30332c;font:var(--font-weight-regular) var(--font-size-label)/1.5 var(--font-family-body);outline:0}
+.doctor-dialog-field textarea{resize:vertical}
+.doctor-dialog-field input:focus,.doctor-dialog-field textarea:focus{border-color:#91ad66;box-shadow:0 0 0 3px #b8d88b35}
+.doctor-dialog-field input::placeholder,.doctor-dialog-field textarea::placeholder{color:#92968b}
+.doctor-dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.doctor-dialog-actions button{min-height:38px;padding-inline:14px}
+@media(max-width:1000px){.doctor-appointments-toolbar{grid-template-columns:1fr 1.5fr;align-items:end}.doctor-appointments-toolbar>div:first-child{grid-column:1/-1}}
+@media(max-width:700px){.doctor-appointments-main{padding:24px 16px 40px}.doctor-appointments-heading{align-items:flex-start;flex-direction:column}.doctor-appointments-heading h1{font-size:var(--font-size-section-title);letter-spacing:-.6px}.doctor-appointments-panel{padding:14px}.doctor-appointments-toolbar{grid-template-columns:1fr 1fr;gap:10px}.doctor-appointments-search{grid-column:1/-1;grid-row:2}.doctor-appointments-filter .select-dropdown-label{font-size:var(--font-size-micro)}.doctor-appointments-page .doctor-appointment-card{padding:12px}.doctor-appointments-page .doctor-appointment-main{grid-template-columns:38px minmax(0,1fr) auto;gap:8px}.doctor-appointments-page .doctor-patient-avatar{width:38px;height:38px;border-radius:10px}.doctor-appointments-page .doctor-appointment-meta{margin-left:46px;gap:8px 12px}.doctor-appointments-page .doctor-appointment-actions{justify-content:flex-start;margin-left:46px}.doctor-appointments-backdrop{align-items:end;padding:10px}.doctor-appointments-dialog{max-height:88vh;padding:21px;border-radius:16px}}
+@media(max-width:460px){.doctor-appointments-main{padding-inline:12px}.doctor-appointments-toolbar{grid-template-columns:1fr}.doctor-appointments-toolbar>div:first-child,.doctor-appointments-search{grid-column:auto}.doctor-appointments-search{grid-row:auto}.doctor-appointments-page .doctor-appointment-main{grid-template-columns:34px minmax(0,1fr);gap:8px}.doctor-appointments-page .doctor-patient-avatar{width:34px;height:34px;font-size:var(--font-size-micro)}.doctor-appointments-page .doctor-status-pill{grid-column:2;justify-self:start}.doctor-appointments-page .doctor-appointment-meta{margin-left:0;gap:8px 10px}.doctor-appointments-page .doctor-appointment-meta>span{width:calc(50% - 5px);align-items:flex-start}.doctor-appointments-page .doctor-appointment-actions{margin-left:0}.doctor-appointments-page .doctor-action-secondary,.doctor-appointments-page .doctor-action-primary,.doctor-appointments-page .doctor-action-danger{flex:1 1 auto;min-width:80px;padding-inline:8px}.doctor-detail-list{grid-template-columns:1fr}.doctor-detail-wide{grid-column:auto}.doctor-appointments-dialog{padding:19px}.doctor-dialog-actions{justify-content:stretch}.doctor-dialog-actions button{flex:1}}

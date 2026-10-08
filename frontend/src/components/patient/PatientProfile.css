@@ -1,0 +1,42 @@
+.patient-profile-page .patient-dashboard-main{padding-top:32px}
+.patient-profile-back{display:inline-flex;align-items:center;gap:6px;margin-bottom:17px;color:#688347;font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold)}
+.patient-profile-back svg{transform:rotate(180deg)}
+.patient-profile-back:hover{color:#49652c}
+.patient-profile-hero{display:flex;align-items:center;gap:18px;margin-bottom:20px;padding:22px 25px;border:1px solid #eceee8;border-radius:16px;background:#fff;box-shadow:0 7px 22px #23251d08}
+.patient-profile-avatar{width:70px;height:70px;flex:0 0 70px;display:grid;place-items:center;border:4px solid #f1f5ec;border-radius:50%;background:#e8efdd;color:#587540;font-size:var(--font-size-symbol);font-weight:var(--font-weight-bold)}
+.patient-profile-hero-copy{min-width:0;flex:1}
+.patient-profile-hero-copy h1{margin:5px 0 4px;color:#292b26;font:var(--font-weight-semibold) var(--font-size-page-title)/1.1 var(--font-family-heading);letter-spacing:-1px;overflow-wrap:anywhere}
+.patient-profile-role{color:#73776d;font-size:var(--font-size-caption);font-weight:var(--font-weight-medium)}
+.patient-profile-edit,.patient-profile-cancel{min-height:40px;padding:0 15px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #dfe5d6;border-radius:9px;background:#fff;color:#5d7544;font:var(--font-weight-semibold) var(--font-size-label) var(--font-family-body);cursor:pointer;transition:background .18s,border-color .18s}
+.patient-profile-edit:hover,.patient-profile-cancel:hover{border-color:#cbd8bc;background:#f7f9f3}
+.patient-profile-panel{margin-top:17px;padding:23px;border:1px solid #eceee8;border-radius:16px;background:#fff;box-shadow:0 7px 22px #23251d08}
+.patient-profile-section-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:19px}
+.patient-profile-section-heading h2{margin:5px 0 5px;color:#30332c;font:var(--font-weight-semibold) var(--font-size-subheading)/1.2 var(--font-family-heading)}
+.patient-profile-section-heading p{margin:0;color:#858980;font-size:var(--font-size-label);line-height:1.55}
+.patient-profile-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px}
+.patient-profile-field{min-width:0;display:flex;flex-direction:column;gap:7px}
+.patient-profile-field>label,.patient-profile-field-label{color:#54584f;font-size:var(--font-size-label);font-weight:var(--font-weight-semibold);line-height:1.35}
+.patient-profile-field>input,.patient-profile-password-input>input{width:100%;min-width:0;min-height:43px;padding:0 12px;border:1px solid #dfe2d9;border-radius:10px;background:#fff;color:#30332c;font:var(--font-weight-medium) var(--font-size-body-small) var(--font-family-body);transition:border-color .18s,box-shadow .18s}
+.patient-profile-field>input:focus,.patient-profile-password-input>input:focus{border-color:#91ad66;outline:0;box-shadow:0 0 0 3px #b8d88b35}
+.patient-profile-field>input[aria-invalid="true"],.patient-profile-password-input>input[aria-invalid="true"]{border-color:#c76d68;box-shadow:0 0 0 3px #c76d6824}
+.patient-profile-password-input{position:relative;width:100%;min-width:0}
+.patient-profile-password-input>input{padding-right:47px}
+.patient-profile-visibility{position:absolute;top:50%;right:7px;width:34px;height:34px;padding:0;display:grid;place-items:center;transform:translateY(-50%);border:0;border-radius:8px;background:transparent;color:#777d70;cursor:pointer;transition:background .18s,color .18s}
+.patient-profile-visibility:hover{background:#f1f4ec;color:#50683a}
+.patient-profile-visibility:focus-visible{outline:2px solid #91ad66;outline-offset:1px}
+.patient-profile-value{min-height:43px;margin:0;padding:11px 0;color:#454940;font-size:var(--font-size-body-small);line-height:1.5;overflow-wrap:anywhere}
+.patient-profile-field .select-dropdown{gap:7px}
+.patient-profile-field .select-dropdown-control{min-height:43px;border-radius:10px}
+.patient-profile-field .select-dropdown-trigger{min-height:41px}
+.patient-profile-error{color:#ae514d;font-size:var(--font-size-caption);line-height:1.4}
+.patient-profile-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;padding-top:17px;border-top:1px solid #eff0ec}
+.patient-profile-actions .patient-primary-action{min-height:40px;padding:0 17px;border:0;border-radius:9px;cursor:pointer}
+.patient-profile-notice{margin:0 0 15px;padding:11px 14px;border:1px solid #dfe8d4;border-radius:10px;background:#f5f9ef;color:#617a45;font-size:var(--font-size-label);line-height:1.5}
+.patient-password-panel{margin-bottom:16px}
+.patient-profile-password-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.patient-profile-password-fields input{letter-spacing:.04em}
+.patient-profile-password-fields+.patient-profile-notice{margin-top:16px;margin-bottom:0}
+.patient-password-panel .patient-profile-actions{margin-top:18px}
+@media(max-width:850px){.patient-profile-password-fields{grid-template-columns:1fr 1fr}.patient-profile-password-fields .patient-profile-field:first-child{grid-column:1/-1}}
+@media(max-width:700px){.patient-profile-page .patient-dashboard-main{padding-top:23px}.patient-profile-back{margin-bottom:13px}.patient-profile-hero{gap:13px;padding:17px;border-radius:13px}.patient-profile-avatar{width:56px;height:56px;flex-basis:56px;font-size:var(--font-size-subheading)}.patient-profile-hero-copy h1{font-size:var(--font-size-section-title);letter-spacing:-.5px}.patient-profile-edit{min-height:36px;padding:0 10px;font-size:var(--font-size-caption)}.patient-profile-edit svg{width:15px;height:15px}.patient-profile-panel{padding:17px;border-radius:13px}.patient-profile-section-heading{margin-bottom:16px}.patient-profile-section-heading h2{font-size:var(--font-size-body)}.patient-profile-fields{grid-template-columns:1fr;gap:14px}.patient-profile-password-fields{grid-template-columns:1fr;gap:14px}.patient-profile-password-fields .patient-profile-field:first-child{grid-column:auto}.patient-profile-value{min-height:32px;padding:7px 0}.patient-profile-actions{margin-top:17px;padding-top:14px}.patient-profile-actions .patient-primary-action,.patient-profile-cancel{min-height:38px}}
+@media(max-width:420px){.patient-profile-hero{flex-wrap:wrap}.patient-profile-hero-copy{flex-basis:calc(100% - 75px)}.patient-profile-edit{margin-left:69px}.patient-profile-actions{flex-direction:column-reverse}.patient-profile-actions>*{width:100%}}

@@ -1,0 +1,26 @@
+﻿:root{
+  --font-family-body:'DM Sans',sans-serif;
+  --font-family-heading:Manrope,sans-serif;
+  --font-weight-regular:400;
+  --font-weight-medium:500;
+  --font-weight-semibold:600;
+  --font-weight-bold:700;
+  --font-weight-extrabold:800;
+  --font-weight-light:300;
+  --font-size-display:clamp(2.75rem,5.2vw,4.1875rem);
+  --font-size-display-mobile:clamp(2.5rem,13vw,3.3125rem);
+  --font-size-page-title:clamp(1.875rem,3.5vw,2.625rem);
+  --font-size-section-title:clamp(1.5rem,2.8vw,2.125rem);
+  --font-size-subheading:1.25rem;
+  --font-size-card-title:1rem;
+  --font-size-body-large:.9375rem;
+  --font-size-body:.875rem;
+  --font-size-body-small:.75rem;
+  --font-size-label:.6875rem;
+  --font-size-caption:.625rem;
+  --font-size-micro:.5rem;
+  --font-size-icon:1.4375rem;
+  --font-size-symbol:1.1875rem;
+  --font-size-stat:1.75rem;
+  --font-size-decorative:13.75rem;
+}:root{font-family:var(--font-family-body);color:#242520;background:#30312f;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;font-optical-sizing:auto;font-weight:var(--font-weight-regular);scroll-behavior:smooth}*{box-sizing:border-box}body{margin:0;min-width:320px}a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{cursor:pointer}::selection{background:#caff54;color:#222}
