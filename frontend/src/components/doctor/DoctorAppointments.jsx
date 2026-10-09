@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import SelectDropdown from '../common/SelectDropdown.jsx'
 import { Icon } from '../patient/PatientDashboard.jsx'
+import { demoDoctor } from '../../data/doctorSubmissions.js'
+import { loadAppointmentsForDoctor } from '../../data/appointments.js'
 import './DoctorAppointments.css'
 
 const statusLabels = { PENDING: 'Pending', CONFIRMED: 'Confirmed', REJECTED: 'Rejected', RESCHEDULED: 'Rescheduled', CANCELLED: 'Cancelled', COMPLETED: 'Completed', NO_SHOW: 'No-show' }
@@ -145,7 +147,12 @@ function RescheduleDialog({ appointment, onClose, onSave }) {
 }
 
 export default function DoctorAppointments() {
-  const [appointments, setAppointments] = useState(initialAppointments)
+  // Bookings saved from the patient flow for this demo doctor come from the
+  // shared appointment store (PENDING first), then the demo records.
+  const [appointments, setAppointments] = useState(() => [
+    ...loadAppointmentsForDoctor(demoDoctor.id).map(appointment => ({ id: appointment.id, patient: appointment.patient, initials: appointment.patientInitials, date: appointment.date, time: appointment.time, type: appointment.type, reason: appointment.reason, status: appointment.status, booked: appointment.booked, reference: appointment.reference })),
+    ...initialAppointments,
+  ])
   const [statusFilter, setStatusFilter] = useState('ALL')
   const [timeFilter, setTimeFilter] = useState('ALL')
   const [query, setQuery] = useState('')

@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import './App.css'
 import SelectDropdown from './components/common/SelectDropdown.jsx'
 import { ForgotPasswordPage, LoginPage, RegisterPage } from './components/auth/AuthPages.jsx'
@@ -15,6 +15,7 @@ import AdminDashboard from './components/admin/AdminDashboard.jsx'
 import AdminDoctorVerification from './components/admin/AdminDoctorVerification.jsx'
 import AdminPlaceholder from './components/admin/AdminPlaceholder.jsx'
 import { availabilityOptions, isDoctorAccountInactive, isDoctorBookable, isPendingVerification, loadDirectoryDoctors, specialtiesOf } from './data/doctorDirectory.js'
+import { formatAppointmentDateKey, saveAppointment } from './data/appointments.js'
 
 const ArrowRight = ({ size = 16, className = '' }) => <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
 const ArrowUpRight = ({ size = 16 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
@@ -132,7 +133,7 @@ function DirectoryDoctorCard({ doctor }) {
     <div className="directory-doctor-body"><div className="directory-doctor-heading"><div><h2>{doctor.name}</h2><p>{doctor.specialty}</p></div>{pending ? <span className="doctor-verified pending" aria-label="Verification pending" title="Credentials not yet verified"><ClockIcon /></span> : <span className="doctor-verified" aria-label="Verified doctor"><CheckIcon size={13} /></span>}</div>
       <div className="directory-doctor-meta"><span><ClockIcon /> <b>{doctor.experience} years experience</b></span><span><PinIcon />{doctor.location}</span></div>
       {note && <p className="directory-doctor-note">{note}</p>}
-      <div className="directory-doctor-actions"><a href={`/doctors/${doctor.id}`} className="profile-button">View Profile</a><button className="book-button" type="button" disabled={!canBook}>{canBook ? 'Book Appointment' : 'Booking unavailable'}</button></div>
+      <div className="directory-doctor-actions"><a href={`/doctors/${doctor.id}`} className="profile-button">View Profile</a><button className="book-button" type="button" disabled={!canBook} onClick={() => { window.location.href = `/doctors/${doctor.id}?book=1` }}>{canBook ? 'Book Appointment' : 'Booking unavailable'}</button></div>
     </div>
   </article>
 }
@@ -211,6 +212,8 @@ function DoctorDetailsPage({ doctor }) {
   const [selectedTime, setSelectedTime] = useState('09:00 AM')
   const [appointmentReason, setAppointmentReason] = useState('')
   const [consultationType, setConsultationType] = useState('first-visit')
+  const [bookingError, setBookingError] = useState('')
+  const [confirmedAppointment, setConfirmedAppointment] = useState(null)
   const pending = isPendingVerification(doctor)
   const deactivated = isDoctorAccountInactive(doctor)
   const canBook = isDoctorBookable(doctor)
@@ -228,6 +231,38 @@ function DoctorDetailsPage({ doctor }) {
   const consultationLine = doctor.consultationFee !== undefined && doctor.consultationFee !== '' ? `In-person visit · ETB ${doctor.consultationFee}` : 'In-person visit · From ETB 800'
   const datesLabel = date => ({ weekday: date.toLocaleDateString('en-US', { weekday: 'short' }), month: date.toLocaleDateString('en-US', { month: 'short' }), day: date.getDate(), value: toLocalDateKey(date) })
   const timeSlots = ['09:00 AM', '10:30 AM', '01:00 PM', '02:30 PM']
+
+  useEffect(() => {
+    // "Book Appointment" on a directory card jumps here with ?book=1 so the
+    // booking panel is brought into view for the selected doctor.
+    if (new URLSearchParams(window.location.search).get('book') === '1') {
+      const card = document.querySelector('.appointment-card')
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }, [])
+
+  const visitTypeLabels = { 'first-visit': 'First visit', 'follow-up': 'Follow-up visit', 'ongoing-care': 'Ongoing care' }
+  const submitBooking = () => {
+    setBookingError('')
+    // Same bookability rule used by the directory cards — never bypass it.
+    if (!isDoctorBookable(doctor)) return
+    const reason = appointmentReason.trim()
+    if (!reason) {
+      setBookingError('Please add a short reason for your visit before continuing.')
+      return
+    }
+    if (!selectedDate || !selectedTime) {
+      setBookingError('Please choose a date and time for your appointment.')
+      return
+    }
+    try {
+      const saved = saveAppointment({ doctor, date: selectedDate, time: selectedTime, visitType: visitTypeLabels[consultationType] || consultationType, reason })
+      setConfirmedAppointment(saved)
+    } catch (error) {
+      setBookingError(error && error.message ? error.message : 'The appointment could not be saved in this browser session.')
+    }
+  }
+  const confirmedDateLabel = confirmedAppointment ? formatAppointmentDateKey(confirmedAppointment.date, { weekday: 'long', month: 'long', day: 'numeric' }) : ''
 
   return <div className="doctors-page doctor-details-page">
     <div className="doctors-page-top"><Navigation page="doctors" /><div className="detail-back-row"><span>Doctors <b>/</b> {doctor.name}</span></div></div>
@@ -258,14 +293,20 @@ function DoctorDetailsPage({ doctor }) {
 
         <aside className="appointment-card" aria-labelledby="appointment-title"><div className="appointment-card-heading"><span className="appointment-card-icon"><CalendarIcon /></span><div><span className="eyebrow">YOUR NEXT STEP</span><h2 id="appointment-title">Book an Appointment</h2></div></div>
           {!canBook && <div className={`appointment-unavailable ${statusClass}`} role="status"><b>{statusLabel}</b><p>{pending ? (doctor.submittedByDoctor ? 'This doctor\'s qualifications are awaiting admin approval, so booking is disabled.' : 'This doctor was added by an administrator and is awaiting verification, so booking is disabled.') : deactivated ? 'This doctor\'s account was deactivated by an administrator, so booking is disabled. Existing appointments are not changed by this demo.' : doctor.status === 'ON_LEAVE' ? 'This doctor is currently on leave and is not accepting appointments.' : doctor.status === 'PENDING' || doctor.status === 'REJECTED' ? 'This doctor is not currently accepting appointments.' : 'This doctor is not accepting appointments right now.'}</p></div>}
-          <fieldset className="appointment-fields" disabled={!canBook}><legend className="visually-hidden">Appointment details</legend>
+          {!confirmedAppointment && <><fieldset className="appointment-fields" disabled={!canBook}><legend className="visually-hidden">Appointment details</legend>
             <div className="appointment-date-group"><b className="appointment-label">Select a date</b><div className="appointment-dates">{dates.map(date => { const dateInfo = datesLabel(date); return <button key={dateInfo.value} type="button" className={`appointment-date${selectedDate === dateInfo.value ? ' selected' : ''}`} aria-pressed={selectedDate === dateInfo.value} onClick={() => setSelectedDate(dateInfo.value)}><span>{dateInfo.weekday}</span><b>{dateInfo.day}</b><small>{dateInfo.month}</small></button> })}</div></div>
             <div className="appointment-time-group"><b className="appointment-label">Available times</b><div className="appointment-time-slots">{timeSlots.map(time => <button key={time} type="button" className={`appointment-time${selectedTime === time ? ' selected' : ''}`} aria-pressed={selectedTime === time} onClick={() => setSelectedTime(time)}>{time}</button>)}</div></div>
             <SelectDropdown label="Consultation type" placeholder="Select visit type" value={consultationType} options={[{ value: 'first-visit', label: 'First visit' }, { value: 'follow-up', label: 'Follow-up visit' }, { value: 'ongoing-care', label: 'Ongoing care' }]} onChange={setConsultationType} disabled={!canBook} />
             <label className="appointment-reason"><span className="appointment-label">Reason for visit</span><textarea value={appointmentReason} onChange={event => setAppointmentReason(event.target.value)} placeholder="Briefly share what you need help with" rows="3" /></label>
-            <button className="appointment-submit" type="button" disabled={!canBook || !selectedDate || !selectedTime}>Continue to appointment <ArrowRight size={16} /></button>
-          </fieldset>
-          <p className="appointment-disclaimer">Your appointment details are for demonstration only. No booking will be submitted.</p>
+            <button className="appointment-submit" type="button" onClick={submitBooking} disabled={!canBook || !selectedDate || !selectedTime}>Continue to appointment <ArrowRight size={16} /></button>
+          </fieldset>{bookingError && <p className="appointment-error" role="alert">{bookingError}</p>}</>}
+          {confirmedAppointment && <div className="appointment-confirmed" role="status">
+            <span className="appointment-confirmed-icon"><CheckIcon size={18} /></span>
+            <b>Appointment requested</b>
+            <p>Your visit with {doctor.name} on <b>{confirmedDateLabel}</b> at <b>{confirmedAppointment.time}</b> was saved as <b>Pending</b>. It now appears in your dashboard and on the doctor&#8217;s dashboard for this demo session.</p>
+            <div className="appointment-confirmed-actions"><a href="/patient/appointments">View my appointments</a><a href="/doctors">Back to doctors</a></div>
+          </div>}
+          <p className="appointment-disclaimer">This demo appointment is stored in your browser session only — no real booking is sent to a server.</p>
         </aside>
       </div>
     </main>

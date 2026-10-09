@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import SelectDropdown from '../common/SelectDropdown.jsx'
 import { Icon, PatientDashboardTopbar, PatientSidebar } from './PatientDashboard.jsx'
+import { daysFromToday, loadAppointmentsForPatient } from '../../data/appointments.js'
 import './PatientAppointments.css'
 
 const appointmentFilters = [
@@ -68,7 +69,13 @@ function AppointmentRecord({ appointment, doctor, onPlaceholderAction }) {
 export default function PatientAppointments({ doctors }) {
   const [filter, setFilter] = useState('ALL')
   const [notice, setNotice] = useState('')
-  const filteredAppointments = demoAppointments.filter(appointment => filter === 'ALL' || appointmentGroup(appointment.status) === filter)
+  // Shared appointment store first so a booking made from the doctor details
+  // page or a directory card shows up here, followed by the demo records.
+  const appointments = [
+    ...loadAppointmentsForPatient().map(appointment => ({ id: appointment.id, doctorId: appointment.doctorId, dateOffset: daysFromToday(appointment.date), time: appointment.time, type: appointment.type, status: appointment.status })),
+    ...demoAppointments,
+  ]
+  const filteredAppointments = appointments.filter(appointment => filter === 'ALL' || appointmentGroup(appointment.status) === filter)
   const appointmentsWithDoctors = filteredAppointments.map(appointment => ({ appointment, doctor: doctors.find(doctor => doctor.id === appointment.doctorId) })).filter(item => item.doctor)
 
   return <div className="patient-dashboard patient-appointments-page">

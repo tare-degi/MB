@@ -245,6 +245,17 @@
 .appointment-submit{width:100%;min-height:44px;border:0;border-radius:10px;background:#caff54;color:#22251f;font:var(--font-weight-semibold) var(--font-size-label) var(--font-family-body);display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}
 .appointment-submit:hover:not(:disabled){background:#bafa38}.appointment-submit:disabled{background:#e9ebe4;color:#999c93;cursor:not-allowed}
 .appointment-disclaimer{font-size:var(--font-size-caption);line-height:1.5;color:#92958c;margin:12px 0 0;text-align:center}
+.appointment-error{font-size:var(--font-size-label);line-height:1.5;color:#934b48;background:#fceeed;border:1px solid #f3d7d4;border-radius:10px;padding:10px 12px;margin:2px 0 0}
+.appointment-confirmed{margin-top:14px;padding:19px 16px 17px;border:1px solid #dcead0;border-radius:12px;background:#f4f9ec;text-align:center}
+.appointment-confirmed-icon{width:40px;height:40px;margin:0 auto 11px;border-radius:50%;display:grid;place-items:center;background:#caff54;color:#22251f}
+.appointment-confirmed>div+div{margin-top:13px}
+.appointment-confirmed b{display:block;font:var(--font-weight-semibold) var(--font-size-body)/1.2 var(--font-family-heading);color:#2c2f28}
+.appointment-confirmed p{font-size:var(--font-size-label);line-height:1.55;color:#52603f;margin:8px 0 0}
+.appointment-confirmed p b{display:inline;font:var(--font-weight-semibold) var(--font-size-caption)/1.4 var(--font-family-body);color:#3c4a2c}
+.appointment-confirmed-actions{display:flex;gap:8px;justify-content:center;margin-top:15px;flex-wrap:wrap}
+.appointment-confirmed-actions a{font-size:var(--font-size-label);font-weight:var(--font-weight-semibold);padding:9px 13px;border-radius:9px;text-decoration:none}
+.appointment-confirmed-actions a:first-child{background:#22251f;color:#fff}
+.appointment-confirmed-actions a:last-child{border:1px solid #d7dacb;color:#4c5046}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .doctor-not-found{max-width:600px;margin:55px auto 90px;padding:45px 25px;text-align:center;background:#f5f5f3;border-radius:18px}.doctor-not-found h1{font:var(--font-weight-semibold) var(--font-size-page-title) var(--font-family-heading);color:#292a26;margin:12px 0}.doctor-not-found p{font-size:var(--font-size-body-small);color:#777a72;margin:0 0 20px}.doctor-not-found .profile-button{max-width:190px;margin:0 auto}
 @media(max-width:1050px){.doctor-profile-header{grid-template-columns:240px minmax(0,1fr);gap:22px}.doctor-profile-photo{height:285px}.doctor-detail-columns{grid-template-columns:minmax(0,1fr) 320px}.doctor-detail-content{padding-inline:30px}.doctor-profile-overview h1{font-size:var(--font-size-page-title)}}

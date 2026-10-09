@@ -1,4 +1,5 @@
 import './PatientDashboard.css'
+import { daysFromToday, loadAppointmentsForPatient } from '../../data/appointments.js'
 
 export const Icon = ({ name, size = 20 }) => {
   const common = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }
@@ -21,8 +22,8 @@ export const Icon = ({ name, size = 20 }) => {
 }
 
 const demoAppointments = [
-  { doctorId: '1', dateOffset: 4, time: '10:30 AM', status: 'Confirmed' },
-  { doctorId: '2', dateOffset: 9, time: '02:15 PM', status: 'Confirmed' },
+  { id: 'PD-A1', doctorId: '1', dateOffset: 4, time: '10:30 AM', status: 'Confirmed' },
+  { id: 'PD-A2', doctorId: '2', dateOffset: 9, time: '02:15 PM', status: 'Confirmed' },
 ]
 
 function formatAppointmentDate(offset) {
@@ -85,7 +86,11 @@ function RecommendedDoctor({ doctor }) {
 
 export default function PatientDashboard({ doctors }) {
   const recommendedDoctors = doctors.filter(doctor => doctor.availability === 'Available').slice(0, 3)
-  const appointments = demoAppointments.map(appointment => ({ appointment, doctor: doctors.find(doctor => doctor.id === appointment.doctorId) })).filter(item => item.doctor)
+  const savedStatusLabels = { PENDING: 'Pending', CONFIRMED: 'Confirmed', RESCHEDULED: 'Rescheduled', CANCELLED: 'Cancelled', COMPLETED: 'Completed' }
+  const appointments = [
+    ...loadAppointmentsForPatient().map(appointment => ({ appointment: { id: appointment.id, doctorId: appointment.doctorId, dateOffset: daysFromToday(appointment.date), time: appointment.time, type: appointment.type, status: savedStatusLabels[appointment.status] || appointment.status }, doctor: doctors.find(doctor => doctor.id === appointment.doctorId) })),
+    ...demoAppointments.map(appointment => ({ appointment, doctor: doctors.find(doctor => doctor.id === appointment.doctorId) })),
+  ].filter(item => item.doctor)
 
   return <div className="patient-dashboard" id="patient-dashboard">
     <PatientDashboardTopbar />
@@ -102,7 +107,7 @@ export default function PatientDashboard({ doctors }) {
         </section>
         <section className="patient-section" id="appointments">
           <div className="patient-section-heading"><div><span className="patient-overline">STAY ON TRACK</span><h2>Upcoming appointments</h2></div></div>
-          <div className="patient-appointments-list">{appointments.length ? appointments.map(({ appointment, doctor }) => <AppointmentCard key={doctor.id} appointment={appointment} doctor={doctor} />) : <div className="patient-empty-state"><Icon name="calendar" /><b>No upcoming appointments</b><p>When you book a visit, it will appear here.</p><a href="/doctors?from=patient-dashboard">Find a doctor</a></div>}</div>
+          <div className="patient-appointments-list">{appointments.length ? appointments.map(({ appointment, doctor }) => <AppointmentCard key={appointment.id} appointment={appointment} doctor={doctor} />) : <div className="patient-empty-state"><Icon name="calendar" /><b>No upcoming appointments</b><p>When you book a visit, it will appear here.</p><a href="/doctors?from=patient-dashboard">Find a doctor</a></div>}</div>
         </section>
         <section className="patient-section patient-recommendations">
           <div className="patient-section-heading"><div><span className="patient-overline">CARE YOU CAN COUNT ON</span><h2>Recommended doctors</h2></div></div>
@@ -110,5 +115,6 @@ export default function PatientDashboard({ doctors }) {
         </section>
       </main>
     </div>
+    <div className="page-return-area patient-dashboard-return"><a className="page-return-button" href="/">Back to Home</a></div>
   </div>
 }

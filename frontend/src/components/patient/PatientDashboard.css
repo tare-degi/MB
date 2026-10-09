@@ -1,4 +1,4 @@
-.patient-dashboard{min-height:100vh;background:#f7f8f5;color:#292b26;font-family:var(--font-family-body)}
+.patient-dashboard{min-height:100vh;background:#f7f8f5;color:#292b26;font-family:var(--font-family-body)}.patient-dashboard-return{margin-top:0}
 .patient-dashboard-topbar{height:76px;padding:0 34px;background:#fff;border-bottom:1px solid #eceee8;display:flex;align-items:center;justify-content:space-between}
 .patient-brand{display:inline-flex;align-items:center;gap:9px;font:var(--font-weight-extrabold) var(--font-size-symbol) var(--font-family-heading);letter-spacing:-.6px}
 .patient-brand>span{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#caff54;color:#25271f;font-size:var(--font-size-body)}

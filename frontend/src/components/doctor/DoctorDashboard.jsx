@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import SelectDropdown from '../common/SelectDropdown.jsx'
 import { Icon } from '../patient/PatientDashboard.jsx'
 import { loadDoctorAvailability, saveDoctorAvailability } from './doctorDemoState.js'
+import { demoDoctor } from '../../data/doctorSubmissions.js'
+import { daysFromToday, loadAppointmentsForDoctor } from '../../data/appointments.js'
 import './DoctorDashboard.css'
 
 const availabilityOptions = ['Available', 'Unavailable', 'On Leave']
@@ -84,7 +86,12 @@ function QuickAction({ icon, title, description, href, disabled = false }) {
 
 export default function DoctorDashboard() {
   const [availability, setAvailability] = useState(loadDoctorAvailability)
-  const [appointments, setAppointments] = useState(initialAppointments)
+  // Bookings saved from the patient flow for this demo doctor come from the
+  // shared appointment store (PENDING first), then the demo records.
+  const [appointments, setAppointments] = useState(() => [
+    ...loadAppointmentsForDoctor(demoDoctor.id).map(appointment => ({ id: appointment.id, patient: appointment.patient, dayOffset: daysFromToday(appointment.date), time: appointment.time, type: appointment.type, reason: appointment.reason, status: appointment.status, reference: appointment.reference })),
+    ...initialAppointments,
+  ])
   const [expandedAppointment, setExpandedAppointment] = useState('')
   const [doctorNotifications, setDoctorNotifications] = useState(initialDoctorNotifications)
   const [actionMessage, setActionMessage] = useState('')
