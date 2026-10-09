@@ -50,7 +50,7 @@ export default function SelectDropdown({
   const searchRef = useRef(null)
   const [isOpen, setIsOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const [activeIndex, setActiveIndex] = useState(0)
+  const [activeValue, setActiveValue] = useState(null)
   const normalizedOptions = useMemo(() => options.map(normalizeOption), [options])
   const errorMessage = typeof error === 'string' ? error : error ? 'Please select a valid option.' : ''
   const selectedOption = normalizedOptions.find(option => option.value === String(value))
@@ -60,6 +60,16 @@ export default function SelectDropdown({
     if (!useSearch || !searchTerm) return normalizedOptions
     return normalizedOptions.filter(option => option.label.toLocaleLowerCase().includes(searchTerm))
   }, [normalizedOptions, query, useSearch])
+  const activeIndex = useMemo(() => {
+    const isEnabled = option => option && !option.disabled
+    if (activeValue !== null) {
+      const manualIndex = filteredOptions.findIndex(option => option.value === activeValue)
+      if (manualIndex >= 0 && isEnabled(filteredOptions[manualIndex])) return manualIndex
+    }
+    const selectedIndex = filteredOptions.findIndex(option => option.value === String(value))
+    if (selectedIndex >= 0 && isEnabled(filteredOptions[selectedIndex])) return selectedIndex
+    return filteredOptions.findIndex(option => !option.disabled)
+  }, [activeValue, filteredOptions, value])
   const activeOption = filteredOptions[activeIndex]
   const describedBy = errorMessage ? errorId : undefined
 
@@ -73,11 +83,8 @@ export default function SelectDropdown({
   }, [isOpen])
 
   useEffect(() => {
-    if (!isOpen) return
-    const currentIndex = filteredOptions.findIndex(option => option.value === String(value))
-    setActiveIndex(currentIndex >= 0 ? currentIndex : Math.max(0, filteredOptions.findIndex(option => !option.disabled)))
-    if (useSearch) searchRef.current?.focus()
-  }, [isOpen, value, useSearch])
+    if (isOpen && useSearch) searchRef.current?.focus()
+  }, [isOpen, useSearch])
 
   function closeMenu({ restoreFocus = false } = {}) {
     setIsOpen(false)
@@ -87,11 +94,21 @@ export default function SelectDropdown({
 
   function openMenu(direction = 1) {
     if (disabled) return
-    const currentIndex = normalizedOptions.findIndex(option => option.value === String(value))
-    const firstEnabled = normalizedOptions.findIndex(option => !option.disabled)
-    let lastEnabled = normalizedOptions.length - 1
-    while (lastEnabled >= 0 && normalizedOptions[lastEnabled].disabled) lastEnabled -= 1
-    setActiveIndex(currentIndex >= 0 ? currentIndex : (direction < 0 ? lastEnabled : firstEnabled))
+    const selected = normalizedOptions.find(option => option.value === String(value))
+    let seed = selected?.value ?? null
+    if (!selected) {
+      if (direction < 0) {
+        for (let index = normalizedOptions.length - 1; index >= 0; index -= 1) {
+          if (!normalizedOptions[index].disabled) {
+            seed = normalizedOptions[index].value
+            break
+          }
+        }
+      } else {
+        seed = normalizedOptions.find(option => !option.disabled)?.value ?? null
+      }
+    }
+    setActiveValue(seed)
     setIsOpen(true)
   }
 
@@ -107,7 +124,7 @@ export default function SelectDropdown({
     for (let count = 0; count < filteredOptions.length; count += 1) {
       index = (index + direction + filteredOptions.length) % filteredOptions.length
       if (!filteredOptions[index].disabled) {
-        setActiveIndex(index)
+        setActiveValue(filteredOptions[index].value)
         return
       }
     }
@@ -171,7 +188,7 @@ export default function SelectDropdown({
       </button>
       {clearable && selectedOption && !disabled && <button className="select-dropdown-clear" type="button" aria-label={`Clear ${label ?? 'selection'}`} onClick={() => onChange?.('', null)}>×</button>}
       <div className="select-dropdown-menu" data-open={isOpen} aria-hidden={!isOpen} inert={!isOpen}>
-        {useSearch && <div className="select-dropdown-search"><input ref={searchRef} type="search" value={query} onChange={event => { setQuery(event.target.value); setActiveIndex(0) }} onKeyDown={handleSearchKeyDown} placeholder={`Search ${label?.toLowerCase() ?? 'options'}`} aria-label={`Search ${label?.toLowerCase() ?? 'options'}`} tabIndex={isOpen ? 0 : -1} /></div>}
+        {useSearch && <div className="select-dropdown-search"><input ref={searchRef} type="search" value={query} onChange={event => { setQuery(event.target.value); setActiveValue(null) }} onKeyDown={handleSearchKeyDown} placeholder={`Search ${label?.toLowerCase() ?? 'options'}`} aria-label={`Search ${label?.toLowerCase() ?? 'options'}`} tabIndex={isOpen ? 0 : -1} /></div>}
         <div className="select-dropdown-options" id={listboxId} role="listbox" aria-labelledby={label ? labelId : undefined}>
           {filteredOptions.length ? filteredOptions.map((option, index) => <div
             className={`select-dropdown-option${index === activeIndex ? ' is-active' : ''}${option.disabled ? ' is-disabled' : ''}`}
@@ -181,7 +198,7 @@ export default function SelectDropdown({
             aria-disabled={option.disabled || undefined}
             key={option.value}
             onMouseDown={event => event.preventDefault()}
-            onMouseEnter={() => setActiveIndex(index)}
+            onMouseEnter={() => setActiveValue(option.value)}
             onClick={() => chooseOption(option)}
           >
             {option.icon && <span className="select-dropdown-option-icon" aria-hidden="true">{renderIcon(option.icon, 16)}</span>}
