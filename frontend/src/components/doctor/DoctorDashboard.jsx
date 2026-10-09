@@ -68,15 +68,9 @@ function AppointmentCard({ appointment, onStatusChange, onViewDetails, expanded 
     </div>
     <div className="doctor-appointment-meta"><span><Icon name="calendar" size={15} />{formatAppointmentDate(appointment.dayOffset)}</span><span><Icon name="clock" size={15} />{appointment.time}</span><span><Icon name={appointment.type.startsWith('Video') ? 'person' : 'pin'} size={15} />{appointment.type}</span></div>
     <div className="doctor-appointment-actions">
-<button
-  type="button"
-  className="doctor-action-secondary"
-  aria-expanded={expanded}
-  onClick={() => setExpanded(!expanded)}
->
-  <Icon name="close" size={14} />
-</button>      {status === 'PENDING' && <><Icon name="close" size={14} /></button><button type="button" className="doctor-action-danger" onClick={() =><Icon name="close" size={14} /></button></>}
-      {status === 'CONFIRMED' && <><Icon name="close" size={14} /></button>{appointment.dayOffset === 0 && <button type="button" className="doctor-action-primary" onClick={() =><Icon name="close" size={14} /></button>}</>}
+      <button type="button" className="doctor-action-secondary" aria-expanded={expanded} onClick={() => onViewDetails(appointment.id)}>View Details</button>
+      {status === 'PENDING' && <><button type="button" className="doctor-action-primary" onClick={() => onStatusChange(appointment.id, 'CONFIRMED')}>Accept</button><button type="button" className="doctor-action-danger" onClick={() => onStatusChange(appointment.id, 'REJECTED')}>Reject</button></>}
+      {status === 'CONFIRMED' && <><button type="button" className="doctor-action-secondary" onClick={() => onStatusChange(appointment.id, 'RESCHEDULED')}>Reschedule</button>{appointment.dayOffset === 0 && <button type="button" className="doctor-action-primary" onClick={() => onStatusChange(appointment.id, 'COMPLETED')}>Complete</button>}</>}
     </div>
     {expanded && <div className="doctor-appointment-details"><span><b>Visit purpose</b>{appointment.reason}</span><span><b>Appointment reference</b>{appointment.reference}</span><span><b>Demo patient</b>Sample data for dashboard preview</span></div>}
   </article>
@@ -157,8 +151,8 @@ export default function DoctorDashboard() {
         </section>
 
         <section className="doctor-dashboard-section doctor-notifications-section" id="doctor-notifications">
-          <div className="doctor-section-heading"><Icon name="close" size={14} /></button>}</div>
-          <div className="doctor-notification-list"><Icon name="close" size={14} /></button></article>)}</div>
+          <div className="doctor-section-heading"><div><span className="patient-overline">STAY UPDATED</span><h2>Notifications</h2></div>{unreadCount > 0 && <button type="button" className="doctor-mark-all-read" onClick={markAllNotificationsRead}>Mark all as read</button>}</div>
+          <div className="doctor-notification-list">{doctorNotifications.length ? doctorNotifications.map(notification => <article className={`doctor-notification-item${notification.read ? '' : ' unread'}`} key={notification.id}><button type="button" onClick={() => markNotificationRead(notification.id)}><span className="doctor-notification-bell"><Icon name="bell" size={17} /></span><span><b>{notification.title}</b><small>{notification.description}</small><time>{notification.time}</time></span>{!notification.read && <i />}</button></article>) : <div className="doctor-empty-state"><Icon name="bell" size={22} /><b>No notifications</b><p>Updates about your appointments will appear here.</p></div>}</div>
         </section>
       </main>
     </div>
