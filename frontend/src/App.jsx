@@ -131,7 +131,7 @@ function DoctorsPage({ showDashboardReturn = false }) {
     <div className="doctors-page-top"><Navigation page="doctors" /><header className="directory-header"><div><span className="eyebrow">YOUR CARE, YOUR CHOICE</span><h1>Find a Doctor</h1><p>Connect with trusted healthcare professionals and find the right care for you.</p></div><div className="directory-header-art"><span>+</span><small>Care that<br />starts with you</small></div></header></div>
     <section className="directory-content"><DirectorySearch filters={filters} onFiltersChange={setFilters} onSubmit={onSubmit} onClear={onClear} /><div className="directory-results-heading"><div><span className="eyebrow">MEET YOUR CARE TEAM</span><h2>Trusted doctors, here for you.</h2></div><p>{visibleDoctors.length} {visibleDoctors.length === 1 ? 'doctor' : 'doctors'} found</p></div>
       {visibleDoctors.length ? <div className="directory-doctor-grid">{visibleDoctors.map(doctor => <DirectoryDoctorCard doctor={doctor} key={doctor.name} />)}</div> : <div className="directory-empty"><h2>No doctors found</h2><p>Try changing your search or clearing your filters.</p><button type="button" className="clear-filters" onClick={onClear}>Clear filters</button></div>}
-    </section>{showDashboardReturn && <div className="doctors-dashboard-return-area"><a className="doctors-dashboard-return-button" href="/patient/dashboard">Back to Dashboard</a></div>}<Footer page="doctors" />
+    </section><div className="page-return-area"><a className="page-return-button" href="/">Back to Home</a>{showDashboardReturn && <a className="page-return-button" href="/patient/dashboard">Back to Dashboard</a>}</div><Footer page="doctors" />
   </div>
 }
 
@@ -195,7 +195,7 @@ function DoctorDetailsPage({ doctor }) {
   const timeSlots = ['09:00 AM', '10:30 AM', '01:00 PM', '02:30 PM']
 
   return <div className="doctors-page doctor-details-page">
-    <div className="doctors-page-top"><Navigation page="doctors" /><div className="detail-back-row"><a href="/doctors"><ArrowRight className="back-arrow" size={15} /> Back to Doctors</a><span>Doctors <b>/</b> {doctor.name}</span></div></div>
+    <div className="doctors-page-top"><Navigation page="doctors" /><div className="detail-back-row"><span>Doctors <b>/</b> {doctor.name}</span></div></div>
     <main className="doctor-detail-content">
       <section className="doctor-profile-header">
         <div className={`doctor-profile-photo ${doctor.color}`}><img src={doctor.image} alt={doctor.name} /></div>
@@ -233,6 +233,7 @@ function DoctorDetailsPage({ doctor }) {
         </aside>
       </div>
     </main>
+    <div className="page-return-area"><a className="page-return-button" href="/doctors">Back to Doctors</a></div>
     <Footer page="doctors" />
   </div>
 }
