@@ -58,7 +58,7 @@ export default function PatientNotifications() {
   const [notifications, setNotifications] = useState(demoNotifications)
   const [category, setCategory] = useState('ALL')
   const [emailPreferences, setEmailPreferences] = useState({ enabled: true, appointmentUpdates: true, appointmentReminders: true, doctorUpdates: true, accountUpdates: true })
-  const patientEmail = useMemo(getPatientEmail, [])
+  const patientEmail = useMemo(() => getPatientEmail(), [])
   const unreadCount = useMemo(() => notifications.filter(notification => !notification.read).length, [notifications])
   const visibleNotifications = useMemo(() => notifications.filter(notification => category === 'ALL' || notification.category === category), [notifications, category])
 
