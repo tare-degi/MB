@@ -38,9 +38,9 @@ const specialties = [
 ]
 
 const doctors = [
-  { name: 'Dr. Olivia Bennett', specialty: 'Cardiologist', experience: '12 years experience', rating: '4.98', location: 'Wolayita Sodo, Sodo Town', image: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=700&q=85', initials: 'OB', color: 'coral' },
-  { name: 'Dr. James Wilson', specialty: 'Dermatologist', experience: '9 years experience', rating: '4.96', location: 'Wolayita Sodo, Arada', image: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=700&q=85', initials: 'JW', color: 'blue' },
-  { name: 'Dr. Aisha Patel', specialty: 'Pediatrician', experience: '15 years experience', rating: '4.99', location: 'Wolayita Sodo, Kebele 03', image: 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=700&q=85', initials: 'AP', color: 'peach' },
+  { id: '1', name: 'Dr. Olivia Bennett', specialty: 'Cardiologist', experience: '12 years experience', rating: '4.98', location: 'Wolayita Sodo, Sodo Town', image: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=700&q=85', initials: 'OB', color: 'coral' },
+  { id: '2', name: 'Dr. James Wilson', specialty: 'Dermatologist', experience: '9 years experience', rating: '4.96', location: 'Wolayita Sodo, Arada', image: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=700&q=85', initials: 'JW', color: 'blue' },
+  { id: '3', name: 'Dr. Aisha Patel', specialty: 'Pediatrician', experience: '15 years experience', rating: '4.99', location: 'Wolayita Sodo, Kebele 03', image: 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=700&q=85', initials: 'AP', color: 'peach' },
 ]
 
 const steps = [
@@ -274,16 +274,16 @@ function SectionHeading({ eyebrow, title, text, align = '' }) {
 function SpecialtySection() {
   return <section className="specialties section-pad" id="specialties">
     <SectionHeading eyebrow="CARE FOR EVERY PART OF YOU" title={<>Find care for<br />what matters.</>} text="Explore a range of specialties and find the right care for your needs." align="centered" />
-    <div className="specialty-grid">{specialties.map((item, index) => <a className="specialty-card" href="#doctors" key={item.name}><span className={`specialty-icon ${item.color}`}><item.symbol /></span><span className="specialty-info"><b>{item.name}</b><small>{item.detail}</small></span><span className="card-index">0{index + 1}</span><span className="specialty-arrow"><ArrowUpRight size={15} /></span></a>)}</div>
+    <div className="specialty-grid">{specialties.map((item, index) => <a className="specialty-card" href={`/doctors?specialty=${encodeURIComponent(item.name)}`} key={item.name}><span className={`specialty-icon ${item.color}`}><item.symbol /></span><span className="specialty-info"><b>{item.name}</b><small>{item.detail}</small></span><span className="card-index">0{index + 1}</span><span className="specialty-arrow"><ArrowUpRight size={15} /></span></a>)}</div>
   </section>
 }
 
 function DoctorCard({ doctor }) {
-  return <article className="doctor-card"><div className={`doctor-image ${doctor.color}`}><img src={doctor.image} alt={doctor.name} /><span className="availability"><i /> Available this week</span><span className="rating"><StarIcon size={13} /> {doctor.rating}</span></div><div className="doctor-details"><div><h3>{doctor.name}</h3><p>{doctor.specialty}</p></div><span className="doctor-arrow"><ArrowUpRight size={16} /></span><div className="doctor-meta"><span><span className="meta-check"><CheckIcon size={12} /></span> Verified professional</span><span>{doctor.experience}</span></div></div></article>
+  return <article className="doctor-card"><div className={`doctor-image ${doctor.color}`}><img src={doctor.image} alt={doctor.name} /><a className="doctor-image-link" href={`/doctors/${doctor.id}`} aria-label={`View ${doctor.name}'s profile`} /><span className="availability"><i /> Available this week</span><span className="rating"><StarIcon size={13} /> {doctor.rating}</span></div><div className="doctor-details"><div><h3>{doctor.name}</h3><p>{doctor.specialty}</p></div><span className="doctor-arrow"><ArrowUpRight size={16} /></span><div className="doctor-meta"><span><span className="meta-check"><CheckIcon size={12} /></span> Verified professional</span><span>{doctor.experience}</span></div></div></article>
 }
 
 function DoctorsSection() {
-  return <section className="doctors-section section-pad" id="doctors"><div className="doctors-heading"><SectionHeading eyebrow="MEET YOUR CARE TEAM" title={<>People you can<br /><em>trust with your health.</em></>} text="Get to know experienced professionals ready to support your wellbeing." /><a className="text-link" href="#specialties">Browse all doctors <ArrowRight size={15} /></a></div><div className="doctor-grid">{doctors.map(doctor => <DoctorCard doctor={doctor} key={doctor.name} />)}</div></section>
+  return <section className="doctors-section section-pad" id="doctors"><div className="doctors-heading"><SectionHeading eyebrow="MEET YOUR CARE TEAM" title={<>People you can<br /><em>trust with your health.</em></>} text="Get to know experienced professionals ready to support your wellbeing." /><a className="text-link" href="/doctors">Browse all doctors <ArrowRight size={15} /></a></div><div className="doctor-grid">{doctors.map(doctor => <DoctorCard doctor={doctor} key={doctor.name} />)}</div></section>
 }
 
 function HowItWorks() {
@@ -295,7 +295,7 @@ function WhyChooseUs() {
 }
 
 function PatientCTA() {
-  return <section className="patient-cta" id="contact"><div className="cta-orbit" /><div className="cta-copy"><span className="eyebrow light">YOUR HEALTH, YOUR NEXT STEP</span><h2>Feel good about<br />finding your <em>care.</em></h2><p>Take the next step toward the support you deserve. The right doctor is closer than you think.</p><a className="dark-button" href="#doctors">Find a doctor <ArrowRight size={16} /></a></div><div className="cta-art"><img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=85" alt="Doctor speaking with a patient" /><div className="cta-badge"><span><MedicalCrossIcon size={15} /></span><b>Here for your<br />health journey</b></div></div></section>
+  return <section className="patient-cta" id="contact"><div className="cta-orbit" /><div className="cta-copy"><span className="eyebrow light">YOUR HEALTH, YOUR NEXT STEP</span><h2>Feel good about<br />finding your <em>care.</em></h2><p>Take the next step toward the support you deserve. The right doctor is closer than you think.</p><a className="dark-button" href="/doctors">Find a doctor <ArrowRight size={16} /></a></div><div className="cta-art"><img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=85" alt="Doctor speaking with a patient" /><div className="cta-badge"><span><MedicalCrossIcon size={15} /></span><b>Here for your<br />health journey</b></div></div></section>
 }
 
 function Footer({ page = 'home' }) {
