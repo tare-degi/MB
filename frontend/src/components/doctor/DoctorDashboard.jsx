@@ -38,6 +38,7 @@ export function DoctorSidebar({ activePage = 'dashboard' }) {
       <a className={activePage === 'appointments' ? 'active' : undefined} href="/doctor/appointments" aria-current={activePage === 'appointments' ? 'page' : undefined}><Icon name="calendar" />Appointments</a>
       <a href="/doctor/schedule"><Icon name="clock" />Schedule</a>
       <a className={activePage === 'profile' ? 'active' : undefined} href="/doctor/profile" aria-current={activePage === 'profile' ? 'page' : undefined}><Icon name="person" />Profile</a>
+      <a className={activePage === 'qualifications' ? 'active' : undefined} href="/doctor/qualifications" aria-current={activePage === 'qualifications' ? 'page' : undefined}><Icon name="check" />Qualifications</a>
       <a href="/doctor/dashboard#doctor-notifications"><Icon name="bell" />Notifications<span className="patient-nav-dot" /></a>
     </nav>
     <div className="patient-sidebar-help"><span className="patient-help-icon"><Icon name="plus" size={17} /></span><b>Care for your community</b><p>Your expertise makes a difference every day.</p></div>
@@ -147,7 +148,7 @@ export default function DoctorDashboard() {
 
         <section className="doctor-dashboard-section doctor-quick-section">
           <div className="doctor-section-heading"><div><span className="patient-overline">PRACTICE TOOLS</span><h2>Quick Actions</h2></div></div>
-          <div className="doctor-quick-grid"><QuickAction icon="calendar" title="View Appointments" description="Review today's visits and requests" href="/doctor/appointments" /><QuickAction icon="clock" title="Manage Schedule" description="Update your appointment hours" href="/doctor/schedule" /><QuickAction icon="person" title="Edit Profile" description="Update your professional details" href="/doctor/profile" /><QuickAction icon="bell" title="Notifications" description={`${unreadCount} unread updates`} href="#doctor-notifications" /></div>
+          <div className="doctor-quick-grid"><QuickAction icon="calendar" title="View Appointments" description="Review today's visits and requests" href="/doctor/appointments" /><QuickAction icon="clock" title="Manage Schedule" description="Update your appointment hours" href="/doctor/schedule" /><QuickAction icon="person" title="Edit Profile" description="Update your professional details" href="/doctor/profile" /><QuickAction icon="check" title="Qualifications" description="Submit documents for admin review" href="/doctor/qualifications" /></div>
         </section>
 
         <section className="doctor-dashboard-section doctor-notifications-section" id="doctor-notifications">

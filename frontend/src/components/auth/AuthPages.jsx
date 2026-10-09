@@ -86,7 +86,7 @@ export function LoginPage() {
     if (Object.keys(nextErrors).length) return
     setLoading(true)
     await waitForUi()
-    window.location.assign(role === 'DOCTOR' ? '/doctor/dashboard' : '/patient/dashboard')
+    window.location.assign(role === 'DOCTOR' ? '/doctor/dashboard' : role === 'ADMIN' ? '/admin/dashboard' : '/patient/dashboard')
   }
 
   return <AuthFrame eyebrow="WELCOME BACK" title="Sign In" description="Use your email and password to continue." footer={<>New to Carepoint? <a href="/register">Create an account <ArrowIcon /></a></>}>

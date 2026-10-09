@@ -10,6 +10,11 @@ import DoctorDashboard from './components/doctor/DoctorDashboard.jsx'
 import DoctorAppointments from './components/doctor/DoctorAppointments.jsx'
 import DoctorSchedule from './components/doctor/DoctorSchedule.jsx'
 import DoctorProfile from './components/doctor/DoctorProfile.jsx'
+import DoctorQualifications from './components/doctor/DoctorQualifications.jsx'
+import AdminDashboard from './components/admin/AdminDashboard.jsx'
+import AdminDoctorVerification from './components/admin/AdminDoctorVerification.jsx'
+import AdminPlaceholder from './components/admin/AdminPlaceholder.jsx'
+import { availabilityOptions, isDoctorAccountInactive, isDoctorBookable, isPendingVerification, loadDirectoryDoctors, specialtiesOf } from './data/doctorDirectory.js'
 
 const ArrowRight = ({ size = 16, className = '' }) => <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
 const ArrowUpRight = ({ size = 16 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
@@ -49,18 +54,6 @@ const steps = [
   { number: '03', title: 'Plan your visit', description: 'Get the details you need and feel ready for your appointment.' },
 ]
 
-const directoryDoctors = [
-  { id: '1', name: 'Dr. Olivia Bennett', specialty: 'Cardiology', experience: 12, rating: '4.98', reviewCount: 126, location: 'Wolayita Sodo, Sodo Town', availability: 'Available', status: 'AVAILABLE', image: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=800&q=85', color: 'coral' },
-  { id: '2', name: 'Dr. James Wilson', specialty: 'Dermatology', experience: 9, rating: '4.96', reviewCount: 94, location: 'Wolayita Sodo, Arada', availability: 'Available', status: 'AVAILABLE', image: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=800&q=85', color: 'blue' },
-  { id: '3', name: 'Dr. Aisha Patel', specialty: 'Pediatrics', experience: 15, rating: '4.99', reviewCount: 183, location: 'Wolayita Sodo, Kebele 03', availability: 'On Leave', status: 'ON_LEAVE', image: 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=800&q=85', color: 'peach' },
-  { id: '4', name: 'Dr. Daniel Kim', specialty: 'Neurology', experience: 11, rating: '4.91', reviewCount: 72, location: 'Wolayita Sodo, Sodo Zuria', availability: 'Unavailable', status: 'UNAVAILABLE', image: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=800&q=85', color: 'mint' },
-  { id: '5', name: 'Dr. Sara Ahmed', specialty: 'Dentistry', experience: 8, rating: '4.95', reviewCount: 108, location: 'Wolayita Sodo, Merkato', availability: 'Available', status: 'AVAILABLE', image: 'https://images.unsplash.com/photo-1591604021695-0c9a1c9f21bb?auto=format&fit=crop&w=800&q=85', color: 'lavender' },
-  { id: '6', name: 'Dr. Michael Chen', specialty: 'General Medicine', experience: 14, rating: '4.97', reviewCount: 151, location: 'Wolayita Sodo, Kebele 01', availability: 'Inactive', status: 'INACTIVE', image: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=800&q=85', color: 'yellow' },
-  { id: '7', name: 'Dr. Hana Tesfaye', specialty: 'Orthopedics', experience: 10, rating: '4.93', reviewCount: 89, location: 'Wolayita Sodo, Mehal Ketema', availability: 'Available', status: 'AVAILABLE', image: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=800&q=85', color: 'coral' },
-]
-
-const directorySpecialties = [...new Set(directoryDoctors.map(doctor => doctor.specialty))]
-const availabilityOptions = ['Available', 'Unavailable', 'On Leave', 'Inactive']
 
 function Brand({ page = 'home' }) {
   return <a className="wordmark" href={page === 'doctors' ? '/' : '#home'} aria-label="Carepoint home"><span className="mark">+</span>Carepoint</a>
@@ -109,31 +102,42 @@ function Hero() {
   </section>
 }
 
-function DirectorySearch({ filters, onFiltersChange, onSubmit, onClear }) {
+function DirectorySearch({ filters, specialtyOptions = [], onFiltersChange, onSubmit, onClear }) {
   const update = event => onFiltersChange({ ...filters, [event.target.name]: event.target.value })
   const updateFilter = name => value => onFiltersChange({ ...filters, [name]: value })
   return <form className="directory-search" onSubmit={onSubmit}>
     <label className="directory-field"><span className="field-icon"><SearchIcon /></span><span><small>DOCTOR NAME</small><input name="name" value={filters.name} onChange={update} placeholder="Search by name" /></span></label>
-    <SelectDropdown className="directory-filter-select" label="SPECIALTY" placeholder="All specialties" value={filters.specialty} options={[{ value: '', label: 'All specialties' }, ...['Cardiology', 'Dermatology', 'Pediatrics', 'Neurology', 'Dentistry', 'General Medicine', 'Orthopedics']]} onChange={updateFilter('specialty')} icon={CalendarIcon} />
+    <SelectDropdown className="directory-filter-select" label="SPECIALTY" placeholder="All specialties" value={filters.specialty} options={[{ value: '', label: 'All specialties' }, ...specialtyOptions]} onChange={updateFilter('specialty')} icon={CalendarIcon} />
     <label className="directory-field"><span className="field-icon"><PinIcon /></span><span><small>LOCATION</small><input name="location" value={filters.location} onChange={update} placeholder="City or area" /></span></label>
-    <SelectDropdown className="directory-filter-select" label="AVAILABILITY" placeholder="Any status" value={filters.availability} options={[{ value: '', label: 'Any status' }, 'Available', 'Unavailable', 'On Leave', 'Inactive']} onChange={updateFilter('availability')} />
+    <SelectDropdown className="directory-filter-select" label="AVAILABILITY" placeholder="Any status" value={filters.availability} options={[{ value: '', label: 'Any status' }, ...availabilityOptions]} onChange={updateFilter('availability')} />
     <div className="directory-search-actions"><button className="directory-search-button" type="submit"><SearchIcon /> Search doctors</button><button className="clear-filters" type="button" onClick={onClear}>Clear filters</button></div>
   </form>
 }
 
+function doctorInitials(name = '') {
+  return name.replace(/^Dr\.?\s*/i, '').split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'DR'
+}
+
 function DirectoryDoctorCard({ doctor }) {
-  const canBook = doctor.availability === 'Available'
-  const statusClass = doctor.availability.toLowerCase().replace(' ', '-')
+  const pending = isPendingVerification(doctor)
+  const deactivated = isDoctorAccountInactive(doctor)
+  const canBook = isDoctorBookable(doctor)
+  const statusLabel = pending ? 'Pending verification' : doctor.availability
+  const statusClass = pending ? 'pending' : doctor.availability.toLowerCase().replace(' ', '-')
+  const note = pending
+    ? (doctor.submittedByDoctor ? 'Submitted credentials are awaiting admin review — booking is disabled.' : 'Added by an administrator — credentials are not yet verified and booking is disabled.')
+    : deactivated ? 'This doctor\u2019s account was deactivated by an administrator — booking is disabled.' : ''
   return <article className="directory-doctor-card">
-    <div className={`directory-doctor-image ${doctor.color}`}><img src={doctor.image} alt={doctor.name} /><span className={`doctor-status ${statusClass}`}><i />{doctor.availability}</span><span className="directory-rating"><StarIcon size={13} /> {doctor.rating}</span></div>
-    <div className="directory-doctor-body"><div className="directory-doctor-heading"><div><h2>{doctor.name}</h2><p>{doctor.specialty}</p></div><span className="doctor-verified" aria-label="Verified doctor"><CheckIcon size={13} /></span></div>
+    <div className={`directory-doctor-image ${doctor.color}`}>{doctor.image ? <img src={doctor.image} alt={doctor.name} /> : <span className="directory-doctor-initials" aria-hidden="true">{doctorInitials(doctor.name)}</span>}<span className={`doctor-status ${statusClass}`}><i />{statusLabel}</span>{doctor.rating ? <span className="directory-rating"><StarIcon size={13} /> {doctor.rating}</span> : <span className="directory-rating new"><StarIcon size={13} /> New</span>}</div>
+    <div className="directory-doctor-body"><div className="directory-doctor-heading"><div><h2>{doctor.name}</h2><p>{doctor.specialty}</p></div>{pending ? <span className="doctor-verified pending" aria-label="Verification pending" title="Credentials not yet verified"><ClockIcon /></span> : <span className="doctor-verified" aria-label="Verified doctor"><CheckIcon size={13} /></span>}</div>
       <div className="directory-doctor-meta"><span><ClockIcon /> <b>{doctor.experience} years experience</b></span><span><PinIcon />{doctor.location}</span></div>
+      {note && <p className="directory-doctor-note">{note}</p>}
       <div className="directory-doctor-actions"><a href={`/doctors/${doctor.id}`} className="profile-button">View Profile</a><button className="book-button" type="button" disabled={!canBook}>{canBook ? 'Book Appointment' : 'Booking unavailable'}</button></div>
     </div>
   </article>
 }
 
-function DoctorsPage({ showDashboardReturn = false, initialFilters = null }) {
+function DoctorsPage({ doctors = [], specialtyOptions = [], showDashboardReturn = false, initialFilters = null }) {
   const blankFilters = { name: '', specialty: '', location: '', availability: '' }
   const startingFilters = { ...blankFilters, ...(initialFilters ?? {}) }
   const [filters, setFilters] = useState(startingFilters)
@@ -151,10 +155,10 @@ function DoctorsPage({ showDashboardReturn = false, initialFilters = null }) {
   }
   const onSubmit = event => { event.preventDefault(); setAppliedFilters(filters); syncUrl(filters) }
   const onClear = () => { setFilters(blankFilters); setAppliedFilters(blankFilters); syncUrl(blankFilters) }
-  const visibleDoctors = directoryDoctors.filter(doctor => doctor.name.toLowerCase().includes(appliedFilters.name.toLowerCase()) && (!appliedFilters.specialty || doctor.specialty === appliedFilters.specialty) && doctor.location.toLowerCase().includes(appliedFilters.location.toLowerCase()) && (!appliedFilters.availability || doctor.availability === appliedFilters.availability))
+  const visibleDoctors = doctors.filter(doctor => doctor.name.toLowerCase().includes(appliedFilters.name.toLowerCase()) && (!appliedFilters.specialty || doctor.specialty === appliedFilters.specialty) && doctor.location.toLowerCase().includes(appliedFilters.location.toLowerCase()) && (!appliedFilters.availability || doctor.availability === appliedFilters.availability))
   return <div className="doctors-page">
     <div className="doctors-page-top"><Navigation page="doctors" /><header className="directory-header"><div><span className="eyebrow">YOUR CARE, YOUR CHOICE</span><h1>Find a Doctor</h1><p>Connect with trusted healthcare professionals and find the right care for you.</p></div><div className="directory-header-art"><span>+</span><small>Care that<br />starts with you</small></div></header></div>
-    <section className="directory-content"><DirectorySearch filters={filters} onFiltersChange={setFilters} onSubmit={onSubmit} onClear={onClear} /><div className="directory-results-heading"><div><span className="eyebrow">MEET YOUR CARE TEAM</span><h2>Trusted doctors, here for you.</h2></div><p>{visibleDoctors.length} {visibleDoctors.length === 1 ? 'doctor' : 'doctors'} found</p></div>
+    <section className="directory-content"><DirectorySearch filters={filters} specialtyOptions={specialtyOptions} onFiltersChange={setFilters} onSubmit={onSubmit} onClear={onClear} /><div className="directory-results-heading"><div><span className="eyebrow">MEET YOUR CARE TEAM</span><h2>Trusted doctors, here for you.</h2></div><p>{visibleDoctors.length} {visibleDoctors.length === 1 ? 'doctor' : 'doctors'} found</p></div>
       {visibleDoctors.length ? <div className="directory-doctor-grid">{visibleDoctors.map(doctor => <DirectoryDoctorCard doctor={doctor} key={doctor.name} />)}</div> : <div className="directory-empty"><h2>No doctors found</h2><p>Try changing your search or clearing your filters.</p><button type="button" className="clear-filters" onClick={onClear}>Clear filters</button></div>}
     </section><div className="page-return-area"><a className="page-return-button" href="/">Back to Home</a>{showDashboardReturn && <a className="page-return-button" href="/patient/dashboard">Back to Dashboard</a>}</div><Footer page="doctors" />
   </div>
@@ -207,15 +211,21 @@ function DoctorDetailsPage({ doctor }) {
   const [selectedTime, setSelectedTime] = useState('09:00 AM')
   const [appointmentReason, setAppointmentReason] = useState('')
   const [consultationType, setConsultationType] = useState('first-visit')
-  const canBook = doctor.status === 'AVAILABLE'
+  const pending = isPendingVerification(doctor)
+  const deactivated = isDoctorAccountInactive(doctor)
+  const canBook = isDoctorBookable(doctor)
   const credentials = doctorCredentials[doctor.specialty] ?? doctorCredentials['General Medicine']
-  const statusLabel = {
+  const statusLabel = pending ? 'Pending verification' : {
     ACTIVE: 'Active', AVAILABLE: 'Available', UNAVAILABLE: 'Unavailable', ON_LEAVE: 'On Leave', INACTIVE: 'Inactive', PENDING: 'Pending approval', REJECTED: 'Not accepting appointments',
   }[doctor.status] ?? 'Unavailable'
-  const statusClass = doctor.status.toLowerCase().replace('_', '-')
-  const scheduleStatus = doctor.status === 'ON_LEAVE' ? 'On Leave' : doctor.status === 'UNAVAILABLE' || doctor.status === 'INACTIVE' || doctor.status === 'PENDING' || doctor.status === 'REJECTED' ? 'Unavailable' : null
+  const statusClass = pending ? 'pending' : doctor.status.toLowerCase().replace('_', '-')
+  const scheduleStatus = pending ? 'Unavailable' : doctor.status === 'ON_LEAVE' ? 'On Leave' : doctor.status === 'UNAVAILABLE' || doctor.status === 'INACTIVE' || doctor.status === 'PENDING' || doctor.status === 'REJECTED' ? 'Unavailable' : null
   const schedule = weeklySchedule.map(item => scheduleStatus ? { ...item, hours: '—', status: scheduleStatus } : item)
-  const reviewCount = doctor.reviewCount ?? 74
+  const hasRating = Boolean(doctor.rating)
+  const reviewCount = doctor.reviewCount ?? (hasRating ? 74 : 0)
+  const shortName = doctor.name.replace(/^Dr\.?\s*/i, '').split(/\s+/)[0] || 'this doctor'
+  const educationLine = doctor.qualifications || (pending ? 'Not yet verified' : credentials.education)
+  const consultationLine = doctor.consultationFee !== undefined && doctor.consultationFee !== '' ? `In-person visit · ETB ${doctor.consultationFee}` : 'In-person visit · From ETB 800'
   const datesLabel = date => ({ weekday: date.toLocaleDateString('en-US', { weekday: 'short' }), month: date.toLocaleDateString('en-US', { month: 'short' }), day: date.getDate(), value: toLocalDateKey(date) })
   const timeSlots = ['09:00 AM', '10:30 AM', '01:00 PM', '02:30 PM']
 
@@ -223,30 +233,31 @@ function DoctorDetailsPage({ doctor }) {
     <div className="doctors-page-top"><Navigation page="doctors" /><div className="detail-back-row"><span>Doctors <b>/</b> {doctor.name}</span></div></div>
     <main className="doctor-detail-content">
       <section className="doctor-profile-header">
-        <div className={`doctor-profile-photo ${doctor.color}`}><img src={doctor.image} alt={doctor.name} /></div>
+        <div className={`doctor-profile-photo ${doctor.color}`}>{doctor.image ? <img src={doctor.image} alt={doctor.name} /> : <span className="doctor-profile-initials" aria-hidden="true">{doctorInitials(doctor.name)}</span>}</div>
         <div className="doctor-profile-overview">
           <span className={`doctor-profile-status ${statusClass}`}><i />{statusLabel}</span>
           <h1>{doctor.name}</h1><p className="doctor-profile-specialty">{doctor.specialty}</p>
-          <div className="doctor-profile-rating"><span><StarIcon /> {doctor.rating}</span><a href="#doctor-reviews">{reviewCount} patient reviews</a></div>
+          <div className="doctor-profile-rating">{hasRating ? <span><StarIcon /> {doctor.rating}</span> : <span className="new">New doctor</span>}<a href="#doctor-reviews">{hasRating ? `${reviewCount} patient reviews` : 'No reviews yet'}</a></div>
           <div className="doctor-profile-stats"><span><b>{doctor.experience} years</b><small>experience</small></span><span><b><PinIcon /> {doctor.location}</b><small>practice location</small></span></div>
-          <div className="doctor-credential"><span className="credential-check"><CheckIcon /></span><span><b>{credentials.credential}</b><small>{credentials.license}</small></span></div>
+          {pending ? <div className="doctor-credential pending"><span className="credential-check pending"><ClockIcon /></span><span><b>Credentials awaiting verification</b><small>{doctor.submittedByDoctor ? 'Submitted for admin review — not yet verified' : 'Added by an administrator — not yet verified'}</small></span></div> : <div className="doctor-credential"><span className="credential-check"><CheckIcon /></span><span><b>{credentials.credential}</b><small>{credentials.license}</small></span></div>}
         </div>
       </section>
 
       <div className="doctor-detail-columns">
         <div className="doctor-detail-main-column">
-          <section className="doctor-info-panel"><span className="eyebrow">GET TO KNOW YOUR DOCTOR</span><h2>About {doctor.name.split(' ')[1]}</h2><p className="doctor-bio">{doctor.name} is an experienced {doctor.specialty.toLowerCase()} specialist with {doctor.experience} years of clinical experience. Known for a thoughtful, patient-first approach, {doctor.name.split(' ')[1]} works with each patient to make care clear, comfortable, and personal.</p>
+          <section className="doctor-info-panel"><span className="eyebrow">GET TO KNOW YOUR DOCTOR</span><h2>About {shortName}</h2><p className="doctor-bio">{doctor.bio?.trim() ? doctor.bio : `${doctor.name} is an experienced ${doctor.specialty.toLowerCase()} specialist with ${doctor.experience} years of clinical experience. Known for a thoughtful, patient-first approach, ${shortName} works with each patient to make care clear, comfortable, and personal.`}</p>
             <div className="doctor-specialty-tags"><b>Specialties</b><span>{doctor.specialty}</span><span>Preventive care</span><span>Patient education</span></div>
-            <div className="doctor-facts-grid"><article><span className="doctor-fact-icon"><MedicalCrossIcon /></span><div><b>Experience</b><p>{doctor.experience} years in clinical practice</p></div></article><article><span className="doctor-fact-icon"><HomeIcon /></span><div><b>Education</b><p>{credentials.education}</p></div></article><article><span className="doctor-fact-icon"><LanguagesIcon /></span><div><b>Languages</b><p>English, Amharic</p></div></article><article><span className="doctor-fact-icon"><ClockIcon /></span><div><b>Consultation</b><p>In-person visit · From ETB 800</p></div></article></div>
+            <div className="doctor-facts-grid"><article><span className="doctor-fact-icon"><MedicalCrossIcon /></span><div><b>Experience</b><p>{doctor.experience} years in clinical practice</p></div></article><article><span className="doctor-fact-icon"><HomeIcon /></span><div><b>Education</b><p>{educationLine}</p></div></article>{doctor.clinic?.trim() && <article><span className="doctor-fact-icon"><PinIcon /></span><div><b>Clinic / hospital</b><p>{doctor.clinic}</p></div></article>}<article><span className="doctor-fact-icon"><LanguagesIcon /></span><div><b>Languages</b><p>English, Amharic</p></div></article><article><span className="doctor-fact-icon"><ClockIcon /></span><div><b>Consultation</b><p>{consultationLine}</p></div></article></div>
+            {pending && <p className="doctor-bio-note">{doctor.submittedByDoctor ? 'These details were submitted by the doctor and have not yet been verified by an administrator.' : 'These details were entered by an administrator. No credential has been independently verified.'}</p>}
           </section>
 
           <section className="doctor-info-panel doctor-schedule-panel"><div className="detail-section-heading"><div><span className="eyebrow">PLAN YOUR VISIT</span><h2>Weekly availability</h2></div><span className="schedule-key"><i /> Available hours</span></div><div className="weekly-schedule">{schedule.map(item => <div className="schedule-row" key={item.day}><b>{item.day}</b><span>{item.hours}</span><span className={`schedule-status ${item.status.toLowerCase().replace(' ', '-')}`}><i />{item.status}</span></div>)}</div></section>
 
-          <section className="doctor-info-panel doctor-reviews-panel" id="doctor-reviews"><div className="detail-section-heading"><div><span className="eyebrow">PATIENT EXPERIENCES</span><h2>What patients are saying</h2></div><div className="review-score"><b><StarIcon /> {doctor.rating}</b><small>{reviewCount} reviews</small></div></div><div className="patient-review-list">{sampleReviews.map(review => <article className="patient-review" key={review.patient}><div className="review-topline"><b>{review.patient}</b><span>{review.date}</span></div><div className="review-stars" aria-label={`${review.rating} out of 5 stars`}>{Array.from({ length: review.rating }, (_, index) => <StarIcon key={`filled-${index}`} size={14} />)}<span>{Array.from({ length: 5 - review.rating }, (_, index) => <StarIcon key={`empty-${index}`} size={14} />)}</span></div><p>{review.text}</p></article>)}</div></section>
+          <section className="doctor-info-panel doctor-reviews-panel" id="doctor-reviews"><div className="detail-section-heading"><div><span className="eyebrow">PATIENT EXPERIENCES</span><h2>What patients are saying</h2></div>{hasRating && <div className="review-score"><b><StarIcon /> {doctor.rating}</b><small>{reviewCount} reviews</small></div>}</div>{hasRating ? <div className="patient-review-list">{sampleReviews.map(review => <article className="patient-review" key={review.patient}><div className="review-topline"><b>{review.patient}</b><span>{review.date}</span></div><div className="review-stars" aria-label={`${review.rating} out of 5 stars`}>{Array.from({ length: review.rating }, (_, index) => <StarIcon key={`filled-${index}`} size={14} />)}<span>{Array.from({ length: 5 - review.rating }, (_, index) => <StarIcon key={`empty-${index}`} size={14} />)}</span></div><p>{review.text}</p></article>)}</div> : <div className="doctor-reviews-empty"><b>No patient reviews yet</b><p>Reviews will appear here once this doctor has completed visits.</p></div>}</section>
         </div>
 
         <aside className="appointment-card" aria-labelledby="appointment-title"><div className="appointment-card-heading"><span className="appointment-card-icon"><CalendarIcon /></span><div><span className="eyebrow">YOUR NEXT STEP</span><h2 id="appointment-title">Book an Appointment</h2></div></div>
-          {!canBook && <div className={`appointment-unavailable ${statusClass}`} role="status"><b>{statusLabel}</b><p>{doctor.status === 'ON_LEAVE' ? 'This doctor is currently on leave and is not accepting appointments.' : doctor.status === 'PENDING' || doctor.status === 'REJECTED' ? 'This doctor is not currently accepting appointments.' : 'This doctor is not accepting appointments right now.'}</p></div>}
+          {!canBook && <div className={`appointment-unavailable ${statusClass}`} role="status"><b>{statusLabel}</b><p>{pending ? (doctor.submittedByDoctor ? 'This doctor\'s qualifications are awaiting admin approval, so booking is disabled.' : 'This doctor was added by an administrator and is awaiting verification, so booking is disabled.') : deactivated ? 'This doctor\'s account was deactivated by an administrator, so booking is disabled. Existing appointments are not changed by this demo.' : doctor.status === 'ON_LEAVE' ? 'This doctor is currently on leave and is not accepting appointments.' : doctor.status === 'PENDING' || doctor.status === 'REJECTED' ? 'This doctor is not currently accepting appointments.' : 'This doctor is not accepting appointments right now.'}</p></div>}
           <fieldset className="appointment-fields" disabled={!canBook}><legend className="visually-hidden">Appointment details</legend>
             <div className="appointment-date-group"><b className="appointment-label">Select a date</b><div className="appointment-dates">{dates.map(date => { const dateInfo = datesLabel(date); return <button key={dateInfo.value} type="button" className={`appointment-date${selectedDate === dateInfo.value ? ' selected' : ''}`} aria-pressed={selectedDate === dateInfo.value} onClick={() => setSelectedDate(dateInfo.value)}><span>{dateInfo.weekday}</span><b>{dateInfo.day}</b><small>{dateInfo.month}</small></button> })}</div></div>
             <div className="appointment-time-group"><b className="appointment-label">Available times</b><div className="appointment-time-slots">{timeSlots.map(time => <button key={time} type="button" className={`appointment-time${selectedTime === time ? ' selected' : ''}`} aria-pressed={selectedTime === time} onClick={() => setSelectedTime(time)}>{time}</button>)}</div></div>
@@ -306,6 +317,10 @@ function Footer({ page = 'home' }) {
 function App() {
   const pathname = window.location.pathname.replace(/\/+$/, '') || '/'
   const searchParams = new URLSearchParams(window.location.search)
+  // Shared doctor source: base directory sample data plus any doctors an admin
+  // has added this browser session (see src/data/doctorDirectory.js).
+  const directoryDoctors = loadDirectoryDoctors()
+  const directorySpecialties = specialtiesOf(directoryDoctors)
   const showDashboardReturn = pathname === '/doctors' && searchParams.get('from') === 'patient-dashboard'
   const doctorDetailsMatch = pathname.match(/^\/doctors\/([^/]+)$/)
   const doctorId = doctorDetailsMatch ? decodeURIComponent(doctorDetailsMatch[1]) : ''
@@ -331,7 +346,15 @@ function App() {
   const isDoctorAppointments = pathname === '/doctor/appointments'
   const isDoctorSchedule = pathname === '/doctor/schedule'
   const isDoctorProfile = pathname === '/doctor/profile'
-  return <main className={`site-shell${isAuthRoute ? ' site-shell--auth' : ''}`}><div className="desktop-page">{isLoginPage ? <LoginPage /> : isRegisterPage ? <RegisterPage /> : isForgotPasswordPage ? <ForgotPasswordPage /> : isPatientDashboard ? <PatientDashboard doctors={directoryDoctors} /> : isPatientAppointments ? <PatientAppointments doctors={directoryDoctors} /> : isPatientProfile ? <PatientProfile /> : isPatientNotifications ? <PatientNotifications /> : isDoctorDashboard ? <DoctorDashboard /> : isDoctorAppointments ? <DoctorAppointments /> : isDoctorSchedule ? <DoctorSchedule /> : isDoctorProfile ? <DoctorProfile /> : doctorDetailsMatch ? (selectedDoctor ? <DoctorDetailsPage doctor={selectedDoctor} /> : <DoctorDetailsNotFound />) : isDoctorsPage ? <DoctorsPage showDashboardReturn={showDashboardReturn} initialFilters={initialFilters} /> : <><Hero /><SearchPanel /><SpecialtySection /><DoctorsSection /><HowItWorks /><WhyChooseUs /><PatientCTA /><Footer /></>}</div></main>
+  const isDoctorQualifications = pathname === '/doctor/qualifications'
+  const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/')
+  const adminSection = isAdminRoute ? (pathname.replace(/^\/admin\/?/, '') || 'dashboard') : ''
+  const isAdminDashboard = adminSection === 'dashboard'
+  // The admin doctor-creation form was removed; any old bookmark or link to
+  // /admin/doctors/new now falls through to doctor management so it still lands
+  // on a working review page rather than a dead form.
+  const isAdminDoctors = adminSection === 'doctors' || adminSection === 'doctors/new'
+  return <main className={`site-shell${isAuthRoute ? ' site-shell--auth' : ''}`}><div className="desktop-page">{isLoginPage ? <LoginPage /> : isRegisterPage ? <RegisterPage /> : isForgotPasswordPage ? <ForgotPasswordPage /> : isPatientDashboard ? <PatientDashboard doctors={directoryDoctors} /> : isPatientAppointments ? <PatientAppointments doctors={directoryDoctors} /> : isPatientProfile ? <PatientProfile /> : isPatientNotifications ? <PatientNotifications /> : isDoctorDashboard ? <DoctorDashboard /> : isDoctorAppointments ? <DoctorAppointments /> : isDoctorSchedule ? <DoctorSchedule /> : isDoctorProfile ? <DoctorProfile /> : isDoctorQualifications ? <DoctorQualifications /> : isAdminRoute ? (isAdminDashboard ? <AdminDashboard doctors={directoryDoctors} /> : isAdminDoctors ? <AdminDoctorVerification doctors={directoryDoctors} /> : <AdminPlaceholder section={adminSection} />) : doctorDetailsMatch ? (selectedDoctor ? <DoctorDetailsPage doctor={selectedDoctor} /> : <DoctorDetailsNotFound />) : isDoctorsPage ? <DoctorsPage doctors={directoryDoctors} specialtyOptions={directorySpecialties} showDashboardReturn={showDashboardReturn} initialFilters={initialFilters} /> : <><Hero /><SearchPanel /><SpecialtySection /><DoctorsSection /><HowItWorks /><WhyChooseUs /><PatientCTA /><Footer /></>}</div></main>
 }
 
 export default App

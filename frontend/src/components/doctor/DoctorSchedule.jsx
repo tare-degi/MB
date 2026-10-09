@@ -36,6 +36,7 @@ function DoctorSidebar() {
       <a href="/doctor/appointments"><Icon name="calendar" />Appointments</a>
       <a className="active" href="/doctor/schedule" aria-current="page"><Icon name="clock" />Schedule</a>
       <a href="/doctor/profile"><Icon name="person" />Profile</a>
+      <a href="/doctor/qualifications"><Icon name="check" />Qualifications</a>
       <a href="/doctor/dashboard#doctor-notifications"><Icon name="bell" />Notifications</a>
     </nav>
     <div className="patient-sidebar-help"><span className="patient-help-icon"><Icon name="plus" size={17} /></span><b>Care for your community</b><p>Your expertise makes a difference every day.</p></div>

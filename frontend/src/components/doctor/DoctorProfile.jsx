@@ -158,7 +158,7 @@ export default function DoctorProfile() {
         </section>
         <p className="doctor-profile-demo-note">Sample profile information for demonstration only. Professional credentials and experience are not verified.</p>
         {photoError && <p className="doctor-profile-error doctor-profile-photo-error" role="alert">{photoError}</p>}
-        <div className="doctor-profile-status-link"><span>Availability is managed in your schedule.</span><a href="/doctor/schedule">Manage Schedule <Icon name="arrow" size={14} /></a></div>
+        <div className="doctor-profile-status-link"><span>Availability is managed in your schedule.</span><a href="/doctor/schedule">Manage Schedule <Icon name="arrow" size={14} /></a><a href="/doctor/qualifications">Qualification documents <Icon name="arrow" size={14} /></a></div>
         {profileNotice && <p className="doctor-profile-notice" role="status">{profileNotice}</p>}
 
         <form onSubmit={saveProfile} noValidate>
