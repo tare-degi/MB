@@ -322,6 +322,7 @@ function App() {
   const isLoginPage = pathname === '/login'
   const isRegisterPage = pathname === '/register'
   const isForgotPasswordPage = pathname === '/forgot-password'
+  const isAuthRoute = isLoginPage || isRegisterPage || isForgotPasswordPage
   const isPatientDashboard = pathname === '/patient/dashboard'
   const isPatientAppointments = pathname === '/patient/appointments'
   const isPatientProfile = pathname === '/patient/profile'
@@ -330,7 +331,7 @@ function App() {
   const isDoctorAppointments = pathname === '/doctor/appointments'
   const isDoctorSchedule = pathname === '/doctor/schedule'
   const isDoctorProfile = pathname === '/doctor/profile'
-  return <main className="site-shell"><div className="desktop-page">{isLoginPage ? <LoginPage /> : isRegisterPage ? <RegisterPage /> : isForgotPasswordPage ? <ForgotPasswordPage /> : isPatientDashboard ? <PatientDashboard doctors={directoryDoctors} /> : isPatientAppointments ? <PatientAppointments doctors={directoryDoctors} /> : isPatientProfile ? <PatientProfile /> : isPatientNotifications ? <PatientNotifications /> : isDoctorDashboard ? <DoctorDashboard /> : isDoctorAppointments ? <DoctorAppointments /> : isDoctorSchedule ? <DoctorSchedule /> : isDoctorProfile ? <DoctorProfile /> : doctorDetailsMatch ? (selectedDoctor ? <DoctorDetailsPage doctor={selectedDoctor} /> : <DoctorDetailsNotFound />) : isDoctorsPage ? <DoctorsPage showDashboardReturn={showDashboardReturn} initialFilters={initialFilters} /> : <><Hero /><SearchPanel /><SpecialtySection /><DoctorsSection /><HowItWorks /><WhyChooseUs /><PatientCTA /><Footer /></>}</div></main>
+  return <main className={`site-shell${isAuthRoute ? ' site-shell--auth' : ''}`}><div className="desktop-page">{isLoginPage ? <LoginPage /> : isRegisterPage ? <RegisterPage /> : isForgotPasswordPage ? <ForgotPasswordPage /> : isPatientDashboard ? <PatientDashboard doctors={directoryDoctors} /> : isPatientAppointments ? <PatientAppointments doctors={directoryDoctors} /> : isPatientProfile ? <PatientProfile /> : isPatientNotifications ? <PatientNotifications /> : isDoctorDashboard ? <DoctorDashboard /> : isDoctorAppointments ? <DoctorAppointments /> : isDoctorSchedule ? <DoctorSchedule /> : isDoctorProfile ? <DoctorProfile /> : doctorDetailsMatch ? (selectedDoctor ? <DoctorDetailsPage doctor={selectedDoctor} /> : <DoctorDetailsNotFound />) : isDoctorsPage ? <DoctorsPage showDashboardReturn={showDashboardReturn} initialFilters={initialFilters} /> : <><Hero /><SearchPanel /><SpecialtySection /><DoctorsSection /><HowItWorks /><WhyChooseUs /><PatientCTA /><Footer /></>}</div></main>
 }
 
 export default App
