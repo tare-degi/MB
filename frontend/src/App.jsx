@@ -59,6 +59,9 @@ const directoryDoctors = [
   { id: '7', name: 'Dr. Hana Tesfaye', specialty: 'Orthopedics', experience: 10, rating: '4.93', reviewCount: 89, location: 'Wolayita Sodo, Mehal Ketema', availability: 'Available', status: 'AVAILABLE', image: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=800&q=85', color: 'coral' },
 ]
 
+const directorySpecialties = [...new Set(directoryDoctors.map(doctor => doctor.specialty))]
+const availabilityOptions = ['Available', 'Unavailable', 'On Leave', 'Inactive']
+
 function Brand({ page = 'home' }) {
   return <a className="wordmark" href={page === 'doctors' ? '/' : '#home'} aria-label="Carepoint home"><span className="mark">+</span>Carepoint</a>
 }
@@ -76,11 +79,22 @@ function Navigation({ page = 'home' }) {
 
 function SearchPanel() {
   const [specialty, setSpecialty] = useState('')
-  return <form className="doctor-search" aria-label="Find a healthcare professional" onSubmit={event => event.preventDefault()}>
-    <label className="search-field"><span className="field-icon"><SearchIcon /></span><span><small>DOCTOR NAME</small><input aria-label="Doctor name or keyword" placeholder="Name or keyword" /></span></label>
+  const [name, setName] = useState('')
+  const [location, setLocation] = useState('')
+  const findDoctor = event => {
+    event.preventDefault()
+    const params = new URLSearchParams()
+    if (name.trim()) params.set('name', name.trim())
+    if (specialty) params.set('specialty', specialty)
+    if (location.trim()) params.set('location', location.trim())
+    const query = params.toString()
+    window.location.href = `/doctors${query ? `?${query}` : ''}`
+  }
+  return <form className="doctor-search" aria-label="Find a healthcare professional" onSubmit={findDoctor}>
+    <label className="search-field"><span className="field-icon"><SearchIcon /></span><span><small>DOCTOR NAME</small><input aria-label="Doctor name or keyword" placeholder="Name or keyword" value={name} onChange={event => setName(event.target.value)} /></span></label>
     <SelectDropdown className="search-field search-selector-field" label="SPECIALTY" placeholder="Choose specialty" value={specialty} options={specialties.map(item => item.name)} onChange={setSpecialty} icon={CalendarIcon} />
-    <label className="search-field"><span className="field-icon"><PinIcon /></span><span><small>LOCATION</small><input aria-label="City or ZIP code" placeholder="City or ZIP code" /></span></label>
-    <button className="search-button" type="button"><SearchIcon /><span>Find a doctor</span></button>
+    <label className="search-field"><span className="field-icon"><PinIcon /></span><span><small>LOCATION</small><input aria-label="City or ZIP code" placeholder="City or ZIP code" value={location} onChange={event => setLocation(event.target.value)} /></span></label>
+    <button className="search-button" type="submit"><SearchIcon /><span>Find a doctor</span></button>
   </form>
 }
 
@@ -119,12 +133,24 @@ function DirectoryDoctorCard({ doctor }) {
   </article>
 }
 
-function DoctorsPage({ showDashboardReturn = false }) {
-  const emptyFilters = { name: '', specialty: '', location: '', availability: '' }
-  const [filters, setFilters] = useState(emptyFilters)
-  const [appliedFilters, setAppliedFilters] = useState(emptyFilters)
-  const onSubmit = event => { event.preventDefault(); setAppliedFilters(filters) }
-  const onClear = () => { setFilters(emptyFilters); setAppliedFilters(emptyFilters) }
+function DoctorsPage({ showDashboardReturn = false, initialFilters = null }) {
+  const blankFilters = { name: '', specialty: '', location: '', availability: '' }
+  const startingFilters = { ...blankFilters, ...(initialFilters ?? {}) }
+  const [filters, setFilters] = useState(startingFilters)
+  const [appliedFilters, setAppliedFilters] = useState(startingFilters)
+  const syncUrl = next => {
+    const params = new URLSearchParams()
+    if (next.name) params.set('name', next.name)
+    if (next.specialty) params.set('specialty', next.specialty)
+    if (next.location) params.set('location', next.location)
+    if (next.availability) params.set('availability', next.availability)
+    const from = new URLSearchParams(window.location.search).get('from')
+    if (from) params.set('from', from)
+    const query = params.toString()
+    window.history.replaceState({}, '', `/doctors${query ? `?${query}` : ''}`)
+  }
+  const onSubmit = event => { event.preventDefault(); setAppliedFilters(filters); syncUrl(filters) }
+  const onClear = () => { setFilters(blankFilters); setAppliedFilters(blankFilters); syncUrl(blankFilters) }
   const visibleDoctors = directoryDoctors.filter(doctor => doctor.name.toLowerCase().includes(appliedFilters.name.toLowerCase()) && (!appliedFilters.specialty || doctor.specialty === appliedFilters.specialty) && doctor.location.toLowerCase().includes(appliedFilters.location.toLowerCase()) && (!appliedFilters.availability || doctor.availability === appliedFilters.availability))
   return <div className="doctors-page">
     <div className="doctors-page-top"><Navigation page="doctors" /><header className="directory-header"><div><span className="eyebrow">YOUR CARE, YOUR CHOICE</span><h1>Find a Doctor</h1><p>Connect with trusted healthcare professionals and find the right care for you.</p></div><div className="directory-header-art"><span>+</span><small>Care that<br />starts with you</small></div></header></div>
@@ -279,11 +305,20 @@ function Footer({ page = 'home' }) {
 
 function App() {
   const pathname = window.location.pathname.replace(/\/+$/, '') || '/'
-  const showDashboardReturn = pathname === '/doctors' && new URLSearchParams(window.location.search).get('from') === 'patient-dashboard'
+  const searchParams = new URLSearchParams(window.location.search)
+  const showDashboardReturn = pathname === '/doctors' && searchParams.get('from') === 'patient-dashboard'
   const doctorDetailsMatch = pathname.match(/^\/doctors\/([^/]+)$/)
   const doctorId = doctorDetailsMatch ? decodeURIComponent(doctorDetailsMatch[1]) : ''
   const selectedDoctor = directoryDoctors.find(doctor => doctor.id === doctorId)
   const isDoctorsPage = pathname === '/doctors'
+  const requestedSpecialty = isDoctorsPage ? (searchParams.get('specialty') ?? '') : ''
+  const requestedAvailability = isDoctorsPage ? (searchParams.get('availability') ?? '') : ''
+  const initialFilters = isDoctorsPage ? {
+    name: searchParams.get('name') ?? '',
+    specialty: directorySpecialties.includes(requestedSpecialty) ? requestedSpecialty : '',
+    location: searchParams.get('location') ?? '',
+    availability: availabilityOptions.includes(requestedAvailability) ? requestedAvailability : '',
+  } : null
   const isLoginPage = pathname === '/login'
   const isRegisterPage = pathname === '/register'
   const isForgotPasswordPage = pathname === '/forgot-password'
@@ -295,7 +330,7 @@ function App() {
   const isDoctorAppointments = pathname === '/doctor/appointments'
   const isDoctorSchedule = pathname === '/doctor/schedule'
   const isDoctorProfile = pathname === '/doctor/profile'
-  return <main className="site-shell"><div className="desktop-page">{isLoginPage ? <LoginPage /> : isRegisterPage ? <RegisterPage /> : isForgotPasswordPage ? <ForgotPasswordPage /> : isPatientDashboard ? <PatientDashboard doctors={directoryDoctors} /> : isPatientAppointments ? <PatientAppointments doctors={directoryDoctors} /> : isPatientProfile ? <PatientProfile /> : isPatientNotifications ? <PatientNotifications /> : isDoctorDashboard ? <DoctorDashboard /> : isDoctorAppointments ? <DoctorAppointments /> : isDoctorSchedule ? <DoctorSchedule /> : isDoctorProfile ? <DoctorProfile /> : doctorDetailsMatch ? (selectedDoctor ? <DoctorDetailsPage doctor={selectedDoctor} /> : <DoctorDetailsNotFound />) : isDoctorsPage ? <DoctorsPage showDashboardReturn={showDashboardReturn} /> : <><Hero /><SearchPanel /><SpecialtySection /><DoctorsSection /><HowItWorks /><WhyChooseUs /><PatientCTA /><Footer /></>}</div></main>
+  return <main className="site-shell"><div className="desktop-page">{isLoginPage ? <LoginPage /> : isRegisterPage ? <RegisterPage /> : isForgotPasswordPage ? <ForgotPasswordPage /> : isPatientDashboard ? <PatientDashboard doctors={directoryDoctors} /> : isPatientAppointments ? <PatientAppointments doctors={directoryDoctors} /> : isPatientProfile ? <PatientProfile /> : isPatientNotifications ? <PatientNotifications /> : isDoctorDashboard ? <DoctorDashboard /> : isDoctorAppointments ? <DoctorAppointments /> : isDoctorSchedule ? <DoctorSchedule /> : isDoctorProfile ? <DoctorProfile /> : doctorDetailsMatch ? (selectedDoctor ? <DoctorDetailsPage doctor={selectedDoctor} /> : <DoctorDetailsNotFound />) : isDoctorsPage ? <DoctorsPage showDashboardReturn={showDashboardReturn} initialFilters={initialFilters} /> : <><Hero /><SearchPanel /><SpecialtySection /><DoctorsSection /><HowItWorks /><WhyChooseUs /><PatientCTA /><Footer /></>}</div></main>
 }
 
 export default App
