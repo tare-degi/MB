@@ -13,6 +13,13 @@ import DoctorProfile from './components/doctor/DoctorProfile.jsx'
 import DoctorQualifications from './components/doctor/DoctorQualifications.jsx'
 import AdminDashboard from './components/admin/AdminDashboard.jsx'
 import AdminDoctorVerification from './components/admin/AdminDoctorVerification.jsx'
+import AdminPatients from './components/admin/AdminPatients.jsx'
+import AdminAppointments from './components/admin/AdminAppointments.jsx'
+import AdminSpecialists from './components/admin/AdminSpecialists.jsx'
+import AdminUsers from './components/admin/AdminUsers.jsx'
+import AdminReports from './components/admin/AdminReports.jsx'
+import AdminAuditLogs from './components/admin/AdminAuditLogs.jsx'
+import AdminSettings from './components/admin/AdminSettings.jsx'
 import AdminPlaceholder from './components/admin/AdminPlaceholder.jsx'
 import { availabilityOptions, isDoctorAccountInactive, isDoctorBookable, isPendingVerification, loadDirectoryDoctors, specialtiesOf } from './data/doctorDirectory.js'
 import { formatAppointmentDateKey, saveAppointment } from './data/appointments.js'
@@ -395,7 +402,14 @@ function App() {
   // /admin/doctors/new now falls through to doctor management so it still lands
   // on a working review page rather than a dead form.
   const isAdminDoctors = adminSection === 'doctors' || adminSection === 'doctors/new'
-  return <main className={`site-shell${isAuthRoute ? ' site-shell--auth' : ''}`}><div className="desktop-page">{isLoginPage ? <LoginPage /> : isRegisterPage ? <RegisterPage /> : isForgotPasswordPage ? <ForgotPasswordPage /> : isPatientDashboard ? <PatientDashboard doctors={directoryDoctors} /> : isPatientAppointments ? <PatientAppointments doctors={directoryDoctors} /> : isPatientProfile ? <PatientProfile /> : isPatientNotifications ? <PatientNotifications /> : isDoctorDashboard ? <DoctorDashboard /> : isDoctorAppointments ? <DoctorAppointments /> : isDoctorSchedule ? <DoctorSchedule /> : isDoctorProfile ? <DoctorProfile /> : isDoctorQualifications ? <DoctorQualifications /> : isAdminRoute ? (isAdminDashboard ? <AdminDashboard doctors={directoryDoctors} /> : isAdminDoctors ? <AdminDoctorVerification doctors={directoryDoctors} /> : <AdminPlaceholder section={adminSection} />) : doctorDetailsMatch ? (selectedDoctor ? <DoctorDetailsPage doctor={selectedDoctor} /> : <DoctorDetailsNotFound />) : isDoctorsPage ? <DoctorsPage doctors={directoryDoctors} specialtyOptions={directorySpecialties} showDashboardReturn={showDashboardReturn} initialFilters={initialFilters} /> : <><Hero /><SearchPanel /><SpecialtySection /><DoctorsSection /><HowItWorks /><WhyChooseUs /><PatientCTA /><Footer /></>}</div></main>
+  const isAdminPatients = adminSection === 'patients'
+  const isAdminAppointments = adminSection === 'appointments'
+  const isAdminSpecialists = adminSection === 'specialists'
+  const isAdminUsers = adminSection === 'users'
+  const isAdminReports = adminSection === 'reports'
+  const isAdminAuditLogs = adminSection === 'audit-logs'
+  const isAdminSettings = adminSection === 'settings'
+  return <main className={`site-shell${isAuthRoute ? ' site-shell--auth' : ''}`}><div className="desktop-page">{isLoginPage ? <LoginPage /> : isRegisterPage ? <RegisterPage /> : isForgotPasswordPage ? <ForgotPasswordPage /> : isPatientDashboard ? <PatientDashboard doctors={directoryDoctors} /> : isPatientAppointments ? <PatientAppointments doctors={directoryDoctors} /> : isPatientProfile ? <PatientProfile /> : isPatientNotifications ? <PatientNotifications /> : isDoctorDashboard ? <DoctorDashboard /> : isDoctorAppointments ? <DoctorAppointments /> : isDoctorSchedule ? <DoctorSchedule /> : isDoctorProfile ? <DoctorProfile /> : isDoctorQualifications ? <DoctorQualifications /> : isAdminRoute ? (isAdminDashboard ? <AdminDashboard doctors={directoryDoctors} /> : isAdminDoctors ? <AdminDoctorVerification doctors={directoryDoctors} /> : isAdminPatients ? <AdminPatients /> : isAdminAppointments ? <AdminAppointments /> : isAdminSpecialists ? <AdminSpecialists /> : isAdminUsers ? <AdminUsers /> : isAdminReports ? <AdminReports /> : isAdminAuditLogs ? <AdminAuditLogs /> : isAdminSettings ? <AdminSettings /> : <AdminPlaceholder section={adminSection} />) : doctorDetailsMatch ? (selectedDoctor ? <DoctorDetailsPage doctor={selectedDoctor} /> : <DoctorDetailsNotFound />) : isDoctorsPage ? <DoctorsPage doctors={directoryDoctors} specialtyOptions={directorySpecialties} showDashboardReturn={showDashboardReturn} initialFilters={initialFilters} /> : <><Hero /><SearchPanel /><SpecialtySection /><DoctorsSection /><HowItWorks /><WhyChooseUs /><PatientCTA /><Footer /></>}</div></main>
 }
 
 export default App
