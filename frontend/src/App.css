@@ -315,6 +315,8 @@
 .patient-dashboard-topbar .patient-avatar{width:36px;height:36px;border-radius:50%;background:#edf4e4;color:#77964d;display:grid;place-items:center;font:var(--font-weight-bold) var(--font-size-body-small) var(--font-family-heading)}
 
 /* Auth form integration */
+.auth-form[data-auth-role="ADMIN"] .auth-submit{background:#caff54}
+.auth-form[data-auth-role="ADMIN"] .auth-submit:hover{background:#bafa38}
 .auth-form[data-auth-role="PATIENT"] .auth-submit{background:#caff54}
 .auth-form[data-auth-role="PATIENT"] .auth-submit:hover{background:#bafa38}
 .doctor-bio-note{margin:14px 0 0;font-size:var(--font-size-caption);color:#8a6a1f}

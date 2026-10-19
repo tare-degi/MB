@@ -1,4 +1,5 @@
 import { Icon } from '../patient/PatientDashboard.jsx'
+import { useAuth } from '../../context/AuthContext.jsx'
 import { adminSections } from './adminDemoData.js'
 
 // Icons used only by the admin area. Common glyphs fall back to the shared
@@ -48,11 +49,13 @@ export function AdminSidebar({ activeSection = 'dashboard' }) {
 }
 
 export function AdminHeader() {
+  const { logout } = useAuth()
   return <header className="patient-dashboard-topbar admin-dashboard-topbar">
     <a href="/" className="patient-brand" aria-label="Carepoint home"><span>+</span>Carepoint</a>
     <div className="patient-topbar-actions">
       <a href="/" className="patient-notification-button" aria-label="View the public site"><AdminIcon name="home" /></a>
       <a href="/admin/settings" className="patient-avatar-link" aria-label="Administrator profile"><span className="patient-avatar admin-avatar">AD</span><span className="patient-avatar-name"><b>Administrator</b><small>System administrator</small></span><span className="patient-avatar-chevron"><Icon name="chevronDown" size={16} /></span></a>
+      <button className="nav-logout" onClick={logout} type="button">Logout</button>
     </div>
   </header>
 }
