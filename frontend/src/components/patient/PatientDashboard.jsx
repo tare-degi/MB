@@ -1,5 +1,7 @@
+import { useContext } from 'react'
 import './PatientDashboard.css'
 import { daysFromToday, loadAppointmentsForPatient } from '../../data/appointments.js'
+import { AuthContext } from '../../context/AuthContext.jsx'
 
 export const Icon = ({ name, size = 20 }) => {
   const common = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }
@@ -56,11 +58,14 @@ export function PatientSidebar({ activePage = 'dashboard' }) {
 }
 
 export function PatientDashboardTopbar() {
+  const { user } = useContext(AuthContext)
+  const name = user?.name || 'Patient'
+  const initials = user?.initials || 'PT'
   return <header className="patient-dashboard-topbar">
     <a href="/" className="patient-brand" aria-label="Carepoint home"><span>+</span>Carepoint</a>
     <div className="patient-topbar-actions">
       <a href="/patient/notifications" className="patient-notification-button" id="patient-notifications" aria-label="Notifications"><Icon name="bell" /><i /></a>
-      <a href="/patient/profile" className="patient-avatar-link" id="patient-profile" aria-label="Alex Morgan profile"><span className="patient-avatar">AM</span><span className="patient-avatar-name"><b>Alex Morgan</b><small>Patient account</small></span><span className="patient-avatar-chevron"><Icon name="chevronDown" size={16} /></span></a>
+      <a href="/patient/profile" className="patient-avatar-link" id="patient-profile" aria-label={`${name} profile`}><span className="patient-avatar">{initials}</span><span className="patient-avatar-name"><b>{name}</b><small>Patient account</small></span><span className="patient-avatar-chevron"><Icon name="chevronDown" size={16} /></span></a>
     </div>
   </header>
 }
@@ -85,6 +90,8 @@ function RecommendedDoctor({ doctor }) {
 }
 
 export default function PatientDashboard({ doctors }) {
+  const { user } = useContext(AuthContext)
+  const name = user?.name || 'Alex Morgan'
   const recommendedDoctors = doctors.filter(doctor => doctor.availability === 'Available').slice(0, 3)
   const savedStatusLabels = { PENDING: 'Pending', CONFIRMED: 'Confirmed', RESCHEDULED: 'Rescheduled', CANCELLED: 'Cancelled', COMPLETED: 'Completed' }
   const appointments = [
@@ -97,7 +104,7 @@ export default function PatientDashboard({ doctors }) {
     <div className="patient-dashboard-shell">
       <PatientSidebar />
       <main className="patient-dashboard-main">
-        <div className="patient-dashboard-heading"><div><span className="patient-overline">THURSDAY, {new Intl.DateTimeFormat('en', { month: 'long', day: 'numeric', year: 'numeric' }).format(new Date()).toUpperCase()}</span><h1>Alex Morgan</h1><p>Here’s a look at your care journey. We’re glad you’re here.</p></div><a className="patient-primary-action" href="/doctors?from=patient-dashboard"><Icon name="plus" size={18} />Book an appointment</a></div>
+        <div className="patient-dashboard-heading"><div><span className="patient-overline">THURSDAY, {new Intl.DateTimeFormat('en', { month: 'long', day: 'numeric', year: 'numeric' }).format(new Date()).toUpperCase()}</span><h1>{name}</h1><p>Here’s a look at your care journey. We’re glad you’re here.</p></div><a className="patient-primary-action" href="/doctors?from=patient-dashboard"><Icon name="plus" size={18} />Book an appointment</a></div>
         <div className="patient-demo-note"><span>DEMO</span> Sample dashboard information is shown for preview.</div>
         <section className="patient-summary-grid" aria-label="Appointment summary">
           <SummaryCard icon="calendar" label="Upcoming appointments" value="2" note="Next visit in 4 days" tone="green" />

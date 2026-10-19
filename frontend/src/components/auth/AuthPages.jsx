@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import SelectDropdown from '../common/SelectDropdown.jsx'
+import { useAuth } from '../../context/AuthContext.jsx'
 import './AuthPages.css'
 
 const PhoneIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5" /><path d="M10 18.5h4" /></svg>
@@ -76,17 +77,34 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [errors, setErrors] = useState({})
   const [loading, setLoading] = useState(false)
+  const submittingRef = useRef(false)
+  const { login, error: authError } = useAuth()
 
   const submit = async event => {
     event.preventDefault()
+    // Guard against a second submit (double click / repeated Enter) while the
+    // first request is still in flight. The redirect itself is handled by
+    // RedirectIfAuthenticated once the auth state updates.
+    if (submittingRef.current) return
     const nextErrors = {}
-    if (!validateEmail(email)) nextErrors.email = 'Enter a valid email address.'
-    if (!password) nextErrors.password = 'Enter your password.'
+    if (!email.trim()) nextErrors.email = 'Enter your email address.'
+    if (!password.trim()) nextErrors.password = 'Enter your password.'
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length) return
+    submittingRef.current = true
     setLoading(true)
-    await waitForUi()
-    window.location.assign(role === 'DOCTOR' ? '/doctor/dashboard' : role === 'ADMIN' ? '/admin/dashboard' : '/patient/dashboard')
+    try {
+      const result = await login(email, password, role)
+      if (!result.success) {
+        submittingRef.current = false
+        setLoading(false)
+      }
+      // On success the button stays in its busy state until the auth redirect
+      // unmounts this page, so the label never flickers back to the idle state.
+    } catch {
+      submittingRef.current = false
+      setLoading(false)
+    }
   }
 
   return <AuthFrame eyebrow="WELCOME BACK" title="Sign In" description="Use your email and password to continue." footer={<>New to Carepoint? <a href="/register">Create an account <ArrowIcon /></a></>}>
@@ -95,7 +113,9 @@ export function LoginPage() {
       <EmailField value={email} onChange={event => setEmail(event.target.value)} error={errors.email} />
       <PasswordField id="password" value={password} onChange={event => setPassword(event.target.value)} error={errors.password} showPassword={showPassword} onToggle={() => setShowPassword(value => !value)} />
       <div className="auth-form-options"><label className="auth-check"><input type="checkbox" checked={remember} onChange={event => setRemember(event.target.checked)} /><span className="auth-checkmark" />Remember me</label><a href="/forgot-password">Forgot password?</a></div>
-      <button className="auth-submit" type="submit" disabled={loading}>{loading ? <><span className="auth-spinner" />Signing in...</> : <>Login <ArrowIcon /></>}</button>
+      {authError && <div className="auth-submit-error" role="alert">{authError}</div>}
+      <button className="auth-submit" type="submit" disabled={loading} aria-busy={loading}>{loading ? <><span className="auth-spinner" />Signing in…</> : <>Sign In <ArrowIcon /></>}</button>
+      <p className="auth-hint" role="note">Demo mode: any email and password signs you in locally. Credentials are not sent or verified.</p>
     </form>
   </AuthFrame>
 }

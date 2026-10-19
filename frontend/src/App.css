@@ -277,5 +277,45 @@
 .doctor-reviews-empty{padding:22px;border-radius:12px;background:#f6f7f4;text-align:center}
 .doctor-reviews-empty b{display:block;font-size:var(--font-size-label);font-weight:var(--font-weight-semibold);color:#55584f}
 .doctor-reviews-empty p{margin:6px 0 0;font-size:var(--font-size-caption);color:#8a8d85}
+
+/* Authentication components --------------------------------------------------- */
+.auth-loading{display:flex;align-items:center;justify-content:center;min-height:300px}
+.auth-spinner{width:28px;height:28px;border:3px solid #e5e8df;border-top-color:#91ad66;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.auth-redirect{display:flex;align-items:center;justify-content:center;min-height:300px;color:#777a72;font-size:var(--font-size-label)}
+
+/* Authenticated navigation */
+.nav-user{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:20px;background:#f5f5f3;color:#292b26;text-decoration:none;transition:background .18s ease}
+.nav-user:hover{background:#edeeeb;text-decoration:none}
+.nav-user-avatar{width:32px;height:32px;border-radius:50%;background:#edf4e4;color:#77964d;display:grid;place-items:center;font:var(--font-weight-bold) var(--font-size-label) var(--font-family-heading)}
+.nav-user-info{display:flex;flex-direction:column;line-height:1.2}
+.nav-user-info b{font-size:var(--font-size-label);font-weight:var(--font-weight-semibold);color:#292b26}
+.nav-user-info small{font-size:var(--font-size-caption);color:#777a72;font-weight:var(--font-weight-medium)}
+.nav-logout{min-height:36px;padding:6px 14px;border:1px solid #dce4d3;border-radius:999px;background:#fff;color:#455b32;font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold);cursor:pointer;transition:background .18s ease,border-color .18s ease}
+.nav-logout:hover{background:#f1f5ec;border-color:#bdcdaa}
+
+@media(max-width:700px){
+  .nav-user{padding:6px 10px;gap:8px}
+  .nav-user-avatar{width:28px;height:28px;font-size:var(--font-size-caption)}
+  .nav-user-info b{font-size:var(--font-size-caption)}
+  .nav-user-info small{font-size:var(--font-size-micro)}
+  .nav-logout{padding:6px 10px;font-size:var(--font-size-caption)}
+}
+
+/* Appointment auth required */
+.appointment-auth-required{text-align:center;padding:24px 16px}
+.appointment-auth-required b{display:block;font-size:var(--font-size-label);font-weight:var(--font-weight-semibold);color:#292a26;margin-bottom:6px}
+.appointment-auth-required p{font-size:var(--font-size-label);color:#777a72;margin:0 0 16px}
+.appointment-auth-required .appointment-submit{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:10px 20px;border:0;border-radius:10px;background:#caff54;color:#22251f;font:var(--font-weight-semibold) var(--font-size-label) var(--font-family-body);text-decoration:none;cursor:pointer}
+.appointment-auth-required .appointment-submit:hover{background:#bafa38}
+.appointment-auth-required .appointment-disclaimer{font-size:var(--font-size-caption);line-height:1.5;color:#92958c;margin:12px 0 0;text-align:center}
+
+/* Patient dashboard auth integration */
+.patient-dashboard-topbar .patient-avatar-name small{color:#777a72}
+.patient-dashboard-topbar .patient-avatar{width:36px;height:36px;border-radius:50%;background:#edf4e4;color:#77964d;display:grid;place-items:center;font:var(--font-weight-bold) var(--font-size-body-small) var(--font-family-heading)}
+
+/* Auth form integration */
+.auth-form[data-auth-role="PATIENT"] .auth-submit{background:#caff54}
+.auth-form[data-auth-role="PATIENT"] .auth-submit:hover{background:#bafa38}
 .doctor-bio-note{margin:14px 0 0;font-size:var(--font-size-caption);color:#8a6a1f}
 

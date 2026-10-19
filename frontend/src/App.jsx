@@ -23,6 +23,7 @@ import AdminSettings from './components/admin/AdminSettings.jsx'
 import AdminPlaceholder from './components/admin/AdminPlaceholder.jsx'
 import { availabilityOptions, isDoctorAccountInactive, isDoctorBookable, isPendingVerification, loadDirectoryDoctors, specialtiesOf } from './data/doctorDirectory.js'
 import { formatAppointmentDateKey, saveAppointment } from './data/appointments.js'
+import { AuthProvider, RequirePatient, RequireDoctor, RequireAdmin, RedirectIfAuthenticated, useAuth } from './context/AuthContext.jsx'
 
 const ArrowRight = ({ size = 16, className = '' }) => <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
 const ArrowUpRight = ({ size = 16 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
@@ -68,13 +69,45 @@ function Brand({ page = 'home' }) {
 }
 
 function Navigation({ page = 'home' }) {
+  const { isAuthenticated, user, logout } = useAuth()
   const homeHref = page === 'doctors' ? '/' : ''
+
+  if (!isAuthenticated) {
+    return <nav className="top-nav" aria-label="Main navigation">
+      <Brand page={page} />
+      <div className="nav-links">
+        <a href={page === 'doctors' ? '/' : '#home'}>Home</a><a href="/doctors">Doctors</a><a href={`${homeHref}/#specialties`}>Specialties</a><a href={`${homeHref}/#about`}>About</a><a href={`${homeHref}/#contact`}>Contact</a>
+      </div>
+      <div className="nav-actions"><a className="login-link" href="/login">Login</a><a className="nav-cta" href="/register">Register <ArrowUpRight size={14} /></a></div>
+    </nav>
+  }
+
+  const getDashboardHref = () => {
+    if (user?.role === 'PATIENT') return '/patient/dashboard'
+    if (user?.role === 'DOCTOR') return '/doctor/dashboard'
+    if (user?.role === 'ADMIN') return '/admin/dashboard'
+    return '/'
+  }
+
+  const getRoleLabel = () => {
+    if (user?.role === 'PATIENT') return 'Patient'
+    if (user?.role === 'DOCTOR') return 'Doctor'
+    if (user?.role === 'ADMIN') return 'Admin'
+    return 'User'
+  }
+
   return <nav className="top-nav" aria-label="Main navigation">
     <Brand page={page} />
     <div className="nav-links">
       <a href={page === 'doctors' ? '/' : '#home'}>Home</a><a href="/doctors">Doctors</a><a href={`${homeHref}/#specialties`}>Specialties</a><a href={`${homeHref}/#about`}>About</a><a href={`${homeHref}/#contact`}>Contact</a>
     </div>
-    <div className="nav-actions"><a className="login-link" href="/login">Login</a><a className="nav-cta" href="/register">Register <ArrowUpRight size={14} /></a></div>
+    <div className="nav-actions">
+      <a className="nav-user" href={getDashboardHref()}>
+        <span className="nav-user-avatar">{user?.initials || 'U'}</span>
+        <span className="nav-user-info"><b>{user?.name}</b><small>{getRoleLabel()}</small></span>
+      </a>
+      <button className="nav-logout" onClick={logout} type="button">Logout</button>
+    </div>
   </nav>
 }
 
@@ -221,6 +254,7 @@ function DoctorDetailsPage({ doctor }) {
   const [consultationType, setConsultationType] = useState('first-visit')
   const [bookingError, setBookingError] = useState('')
   const [confirmedAppointment, setConfirmedAppointment] = useState(null)
+  const { isAuthenticated, isPatient, setIntendedDestination } = useAuth()
   const pending = isPendingVerification(doctor)
   const deactivated = isDoctorAccountInactive(doctor)
   const canBook = isDoctorBookable(doctor)
@@ -251,6 +285,13 @@ function DoctorDetailsPage({ doctor }) {
   const visitTypeLabels = { 'first-visit': 'First visit', 'follow-up': 'Follow-up visit', 'ongoing-care': 'Ongoing care' }
   const submitBooking = () => {
     setBookingError('')
+    // Authorization check: only authenticated patients can book
+    if (!isAuthenticated || !isPatient) {
+      setBookingError('You must be logged in as a patient to book an appointment.')
+      // Save current page as intended destination for after login
+      setIntendedDestination(window.location.pathname + window.location.search)
+      return
+    }
     // Same bookability rule used by the directory cards — never bypass it.
     if (!isDoctorBookable(doctor)) return
     const reason = appointmentReason.trim()
@@ -300,19 +341,30 @@ function DoctorDetailsPage({ doctor }) {
 
         <aside className="appointment-card" aria-labelledby="appointment-title"><div className="appointment-card-heading"><span className="appointment-card-icon"><CalendarIcon /></span><div><span className="eyebrow">YOUR NEXT STEP</span><h2 id="appointment-title">Book an Appointment</h2></div></div>
           {!canBook && <div className={`appointment-unavailable ${statusClass}`} role="status"><b>{statusLabel}</b><p>{pending ? (doctor.submittedByDoctor ? 'This doctor\'s qualifications are awaiting admin approval, so booking is disabled.' : 'This doctor was added by an administrator and is awaiting verification, so booking is disabled.') : deactivated ? 'This doctor\'s account was deactivated by an administrator, so booking is disabled. Existing appointments are not changed by this demo.' : doctor.status === 'ON_LEAVE' ? 'This doctor is currently on leave and is not accepting appointments.' : doctor.status === 'PENDING' || doctor.status === 'REJECTED' ? 'This doctor is not currently accepting appointments.' : 'This doctor is not accepting appointments right now.'}</p></div>}
-          {!confirmedAppointment && <><fieldset className="appointment-fields" disabled={!canBook}><legend className="visually-hidden">Appointment details</legend>
-            <div className="appointment-date-group"><b className="appointment-label">Select a date</b><div className="appointment-dates">{dates.map(date => { const dateInfo = datesLabel(date); return <button key={dateInfo.value} type="button" className={`appointment-date${selectedDate === dateInfo.value ? ' selected' : ''}`} aria-pressed={selectedDate === dateInfo.value} onClick={() => setSelectedDate(dateInfo.value)}><span>{dateInfo.weekday}</span><b>{dateInfo.day}</b><small>{dateInfo.month}</small></button> })}</div></div>
-            <div className="appointment-time-group"><b className="appointment-label">Available times</b><div className="appointment-time-slots">{timeSlots.map(time => <button key={time} type="button" className={`appointment-time${selectedTime === time ? ' selected' : ''}`} aria-pressed={selectedTime === time} onClick={() => setSelectedTime(time)}>{time}</button>)}</div></div>
-            <SelectDropdown label="Consultation type" placeholder="Select visit type" value={consultationType} options={[{ value: 'first-visit', label: 'First visit' }, { value: 'follow-up', label: 'Follow-up visit' }, { value: 'ongoing-care', label: 'Ongoing care' }]} onChange={setConsultationType} disabled={!canBook} />
-            <label className="appointment-reason"><span className="appointment-label">Reason for visit</span><textarea value={appointmentReason} onChange={event => setAppointmentReason(event.target.value)} placeholder="Briefly share what you need help with" rows="3" /></label>
-            <button className="appointment-submit" type="button" onClick={submitBooking} disabled={!canBook || !selectedDate || !selectedTime}>Continue to appointment <ArrowRight size={16} /></button>
-          </fieldset>{bookingError && <p className="appointment-error" role="alert">{bookingError}</p>}</>}
-          {confirmedAppointment && <div className="appointment-confirmed" role="status">
-            <span className="appointment-confirmed-icon"><CheckIcon size={18} /></span>
-            <b>Appointment requested</b>
-            <p>Your visit with {doctor.name} on <b>{confirmedDateLabel}</b> at <b>{confirmedAppointment.time}</b> was saved as <b>Pending</b>. It now appears in your dashboard and on the doctor&#8217;s dashboard for this demo session.</p>
-            <div className="appointment-confirmed-actions"><a href="/patient/appointments">View my appointments</a><a href="/doctors">Back to doctors</a></div>
-          </div>}
+          {(isAuthenticated && isPatient) ? (
+            <>
+              {!confirmedAppointment && <><fieldset className="appointment-fields" disabled={!canBook}><legend className="visually-hidden">Appointment details</legend>
+                <div className="appointment-date-group"><b className="appointment-label">Select a date</b><div className="appointment-dates">{dates.map(date => { const dateInfo = datesLabel(date); return <button key={dateInfo.value} type="button" className={`appointment-date${selectedDate === dateInfo.value ? ' selected' : ''}`} aria-pressed={selectedDate === dateInfo.value} onClick={() => setSelectedDate(dateInfo.value)}><span>{dateInfo.weekday}</span><b>{dateInfo.day}</b><small>{dateInfo.month}</small></button> })}</div></div>
+                <div className="appointment-time-group"><b className="appointment-label">Available times</b><div className="appointment-time-slots">{timeSlots.map(time => <button key={time} type="button" className={`appointment-time${selectedTime === time ? ' selected' : ''}`} aria-pressed={selectedTime === time} onClick={() => setSelectedTime(time)}>{time}</button>)}</div></div>
+                <SelectDropdown label="Consultation type" placeholder="Select visit type" value={consultationType} options={[{ value: 'first-visit', label: 'First visit' }, { value: 'follow-up', label: 'Follow-up visit' }, { value: 'ongoing-care', label: 'Ongoing care' }]} onChange={setConsultationType} disabled={!canBook} />
+                <label className="appointment-reason"><span className="appointment-label">Reason for visit</span><textarea value={appointmentReason} onChange={event => setAppointmentReason(event.target.value)} placeholder="Briefly share what you need help with" rows="3" /></label>
+                <button className="appointment-submit" type="button" onClick={submitBooking} disabled={!canBook || !selectedDate || !selectedTime}>Continue to appointment <ArrowRight size={16} /></button>
+              </fieldset>{bookingError && <p className="appointment-error" role="alert">{bookingError}</p>}</>}
+              {confirmedAppointment && <div className="appointment-confirmed" role="status">
+                <span className="appointment-confirmed-icon"><CheckIcon size={18} /></span>
+                <b>Appointment requested</b>
+                <p>Your visit with {doctor.name} on <b>{confirmedDateLabel}</b> at <b>{confirmedAppointment.time}</b> was saved as <b>Pending</b>. It now appears in your dashboard and on the doctor&#8217;s dashboard for this demo session.</p>
+                <div className="appointment-confirmed-actions"><a href="/patient/appointments">View my appointments</a><a href="/doctors">Back to doctors</a></div>
+              </div>}
+            </>
+          ) : (
+            <div className="appointment-auth-required">
+              <p><b>Patient login required</b></p>
+              <p>Please log in as a patient to book an appointment with {doctor.name}.</p>
+              <button className="appointment-submit" type="button" onClick={() => { setIntendedDestination(window.location.pathname + window.location.search); window.location.href = '/login'; }}>Log in to book <ArrowRight size={16} /></button>
+              <p className="appointment-disclaimer">Demo mode: any email and password will sign you in as a patient.</p>
+            </div>
+          )}
           <p className="appointment-disclaimer">This demo appointment is stored in your browser session only — no real booking is sent to a server.</p>
         </aside>
       </div>
@@ -362,7 +414,10 @@ function Footer({ page = 'home' }) {
   return <footer className="footer"><div className="footer-main"><div className="footer-brand"><Brand page={page} /><p>Healthcare that works for you.<br />Care you can count on.</p></div><div className="footer-column"><b>Explore</b><a href="/doctors">Find a doctor</a><a href={`${homeHref}/#specialties`}>Specialties</a><a href={`${homeHref}/#about`}>How it works</a></div><div className="footer-column"><b>Carepoint</b><a href={`${homeHref}/#about`}>About us</a><a href={`${homeHref}/#contact`}>Contact</a><a href={`${homeHref}/#contact`}>Help center</a></div><div className="footer-contact"><span className="eyebrow light">HERE WHEN YOU NEED US</span><b>Care starts with a conversation.</b><a href="mailto:contact@carepoint.example">contact@carepoint.example</a></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Carepoint</span><span>Made with care, for your health <span className="footer-heart"><MedicalCrossIcon size={12} /></span></span><div><a href="#privacy">Privacy</a><a href="#terms">Terms</a></div></div></footer>
 }
 
-function App() {
+// Inner app content with protected routing
+function AppContent() {
+  const { isAuthenticated, setIntendedDestination } = useAuth()
+
   const pathname = window.location.pathname.replace(/\/+$/, '') || '/'
   const searchParams = new URLSearchParams(window.location.search)
   // Shared doctor source: base directory sample data plus any doctors an admin
@@ -409,7 +464,111 @@ function App() {
   const isAdminReports = adminSection === 'reports'
   const isAdminAuditLogs = adminSection === 'audit-logs'
   const isAdminSettings = adminSection === 'settings'
-  return <main className={`site-shell${isAuthRoute ? ' site-shell--auth' : ''}`}><div className="desktop-page">{isLoginPage ? <LoginPage /> : isRegisterPage ? <RegisterPage /> : isForgotPasswordPage ? <ForgotPasswordPage /> : isPatientDashboard ? <PatientDashboard doctors={directoryDoctors} /> : isPatientAppointments ? <PatientAppointments doctors={directoryDoctors} /> : isPatientProfile ? <PatientProfile /> : isPatientNotifications ? <PatientNotifications /> : isDoctorDashboard ? <DoctorDashboard /> : isDoctorAppointments ? <DoctorAppointments /> : isDoctorSchedule ? <DoctorSchedule /> : isDoctorProfile ? <DoctorProfile /> : isDoctorQualifications ? <DoctorQualifications /> : isAdminRoute ? (isAdminDashboard ? <AdminDashboard doctors={directoryDoctors} /> : isAdminDoctors ? <AdminDoctorVerification doctors={directoryDoctors} /> : isAdminPatients ? <AdminPatients /> : isAdminAppointments ? <AdminAppointments /> : isAdminSpecialists ? <AdminSpecialists /> : isAdminUsers ? <AdminUsers /> : isAdminReports ? <AdminReports /> : isAdminAuditLogs ? <AdminAuditLogs /> : isAdminSettings ? <AdminSettings /> : <AdminPlaceholder section={adminSection} />) : doctorDetailsMatch ? (selectedDoctor ? <DoctorDetailsPage doctor={selectedDoctor} /> : <DoctorDetailsNotFound />) : isDoctorsPage ? <DoctorsPage doctors={directoryDoctors} specialtyOptions={directorySpecialties} showDashboardReturn={showDashboardReturn} initialFilters={initialFilters} /> : <><Hero /><SearchPanel /><SpecialtySection /><DoctorsSection /><HowItWorks /><WhyChooseUs /><PatientCTA /><Footer /></>}</div></main>
+
+  // Determine which route group we're in for styling
+  const isPatientRoute = pathname.startsWith('/patient/')
+  const isDoctorRoute = pathname.startsWith('/doctor/')
+
+  // Save intended destination for protected routes when not authenticated
+  if (!isAuthenticated && (isPatientRoute || isDoctorRoute || isAdminRoute)) {
+    setIntendedDestination(pathname + window.location.search)
+  }
+
+  // Public routes - accessible to everyone
+  const publicRoutes = (
+    <>
+      {isLoginPage ? <LoginPage /> : isRegisterPage ? <RegisterPage /> : isForgotPasswordPage ? <ForgotPasswordPage /> :
+        doctorDetailsMatch ? (selectedDoctor ? <DoctorDetailsPage doctor={selectedDoctor} /> : <DoctorDetailsNotFound />) :
+        isDoctorsPage ? <DoctorsPage doctors={directoryDoctors} specialtyOptions={directorySpecialties} showDashboardReturn={showDashboardReturn} initialFilters={initialFilters} /> :
+        <><Hero /><SearchPanel /><SpecialtySection /><DoctorsSection /><HowItWorks /><WhyChooseUs /><PatientCTA /><Footer /></>}
+    </>
+  )
+
+  // Patient routes - only authenticated patients
+  const patientRoutes = (
+    <RequirePatient
+      fallback={<div className="auth-redirect"><p>Redirecting to login...</p></div>}
+    >
+      <main className={`site-shell${isAuthRoute ? ' site-shell--auth' : ''}`}>
+        <div className="desktop-page">
+          {isPatientDashboard ? <PatientDashboard doctors={directoryDoctors} /> :
+           isPatientAppointments ? <PatientAppointments doctors={directoryDoctors} /> :
+           isPatientProfile ? <PatientProfile /> :
+           isPatientNotifications ? <PatientNotifications /> :
+           <PatientDashboard doctors={directoryDoctors} />}
+        </div>
+      </main>
+    </RequirePatient>
+  )
+
+  // Doctor routes - only authenticated doctors
+  const doctorRoutes = (
+    <RequireDoctor
+      fallback={<div className="auth-redirect"><p>Redirecting to login...</p></div>}
+    >
+      <main className={`site-shell${isAuthRoute ? ' site-shell--auth' : ''}`}>
+        <div className="desktop-page">
+          {isDoctorDashboard ? <DoctorDashboard /> :
+           isDoctorAppointments ? <DoctorAppointments /> :
+           isDoctorSchedule ? <DoctorSchedule /> :
+           isDoctorProfile ? <DoctorProfile /> :
+           isDoctorQualifications ? <DoctorQualifications /> :
+           <DoctorDashboard />}
+        </div>
+      </main>
+    </RequireDoctor>
+  )
+
+  // Admin routes - only authenticated admins
+  const adminRoutes = (
+    <RequireAdmin
+      fallback={<div className="auth-redirect"><p>Redirecting to login...</p></div>}
+    >
+      <main className={`site-shell${isAuthRoute ? ' site-shell--auth' : ''}`}>
+        <div className="desktop-page">
+          {isAdminDashboard ? <AdminDashboard doctors={directoryDoctors} /> :
+           isAdminDoctors ? <AdminDoctorVerification doctors={directoryDoctors} /> :
+           isAdminPatients ? <AdminPatients /> :
+           isAdminAppointments ? <AdminAppointments /> :
+           isAdminSpecialists ? <AdminSpecialists /> :
+           isAdminUsers ? <AdminUsers /> :
+           isAdminReports ? <AdminReports /> :
+           isAdminAuditLogs ? <AdminAuditLogs /> :
+           isAdminSettings ? <AdminSettings /> :
+           <AdminPlaceholder section={adminSection} />}
+        </div>
+      </main>
+    </RequireAdmin>
+  )
+
+  return (
+    <div className="desktop-page">
+      {isAuthRoute ? (
+        // Auth pages - redirect if already authenticated
+        <RedirectIfAuthenticated>
+          <main className="site-shell site-shell--auth">{publicRoutes}</main>
+        </RedirectIfAuthenticated>
+      ) : isPatientRoute ? (
+        patientRoutes
+      ) : isDoctorRoute ? (
+        doctorRoutes
+      ) : isAdminRoute ? (
+        adminRoutes
+      ) : (
+        // Public routes
+        <main className="site-shell">{publicRoutes}</main>
+      )}
+    </div>
+  )
+}
+
+// Main App component with AuthProvider
+function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
+  )
 }
 
 export default App
