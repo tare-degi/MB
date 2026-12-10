@@ -1,0 +1,138 @@
+.patient-offers-page .patient-dashboard-main{padding-top:38px}
+.patient-offers-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:25px}
+.patient-offers-heading h1{margin:8px 0 6px;font:var(--font-weight-semibold) var(--font-size-page-title)/1.1 var(--font-family-heading);letter-spacing:-1.1px;color:#292b26}
+.patient-offers-heading p{margin:0;color:#7f8379;font-size:var(--font-size-body-small);line-height:1.6}
+.patient-offers-panel{padding:22px;border:1px solid #eceee8;border-radius:16px;background:#fff;box-shadow:0 7px 22px #23251d08}
+.patient-offers-toolbar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-bottom:18px;border-bottom:1px solid #eff0ec}
+.patient-offers-toolbar h2{margin:0;color:#30332c;font:var(--font-weight-semibold) var(--font-size-subheading)/1.2 var(--font-family-heading)}
+.patient-offers-toolbar>div:first-child>span{display:block;margin-top:5px;color:#858980;font-size:var(--font-size-caption)}
+.patient-offers-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.patient-offers-tab{min-height:34px;padding:0 12px;border:1px solid #e3e7dc;border-radius:999px;background:#fff;color:#62665c;font:var(--font-weight-semibold) var(--font-size-caption) var(--font-family-body);cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.patient-offers-tab:hover{border-color:#cbd8bc;background:#f7f9f3}
+.patient-offers-tab.is-active{border-color:#87a75a;background:#eff5e7;color:#4f6834}
+.patient-offers-error{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px 14px;border:1px solid #ecc6c6;border-radius:10px;background:#fdf4f4;color:#8f3030;font-size:var(--font-size-label)}
+.patient-offers-error>button{min-height:32px;padding:0 10px;border:1px solid #dfe5d6;border-radius:9px;background:#fff;color:#5d7544;font:var(--font-weight-semibold) var(--font-size-caption) var(--font-family-body);cursor:pointer}
+.patient-offers-list{display:flex;flex-direction:column;gap:12px;padding-top:15px}
+.patient-offer-card{padding:16px 17px;border:1px solid #eceee8;border-radius:13px;background:#fff;transition:border-color .18s,box-shadow .18s}
+.patient-offer-card:hover{border-color:#dfe5d5;box-shadow:0 6px 18px #23251d08}
+.patient-offer-card-main{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:13px}
+.patient-offer-doctor-info{min-width:0}
+.patient-offer-doctor-info h3{overflow:hidden;margin:0;color:#34372f;font-size:var(--font-size-body-small);font-weight:var(--font-weight-semibold);text-overflow:ellipsis;white-space:nowrap}
+.patient-offer-slot-counts{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px;font-size:var(--font-size-caption);color:#858980}
+.patient-offer-count-available{color:#5f7e3f}
+.patient-offer-count-booked{color:#587694}
+.patient-offer-count-withdrawn{color:#a46148}
+.patient-offer-status{display:inline-flex;align-items:center;gap:6px;padding:7px 9px;border-radius:16px;background:#f0f3ec;color:#686e5e;font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold);white-space:nowrap}
+.patient-offer-status>i{width:6px;height:6px;border-radius:50%;background:#969b8d}
+.patient-offer-status-published{background:#eff5e7;color:#5f7e3f}
+.patient-offer-status-published>i{background:#87aa5a}
+.patient-offer-status-expired{background:#fff1eb;color:#a46148}
+.patient-offer-status-expired>i{background:#d68b6d}
+.patient-offer-status-withdrawn{background:#f4eff8;color:#806894}
+.patient-offer-status-withdrawn>i{background:#9982b1}
+.patient-offer-card-meta{display:flex;flex-wrap:wrap;gap:10px 24px;margin:15px 0 0 65px;padding-top:13px;border-top:1px solid #f0f1ed}
+.patient-offer-card-meta>span{display:flex;align-items:center;gap:7px;color:#858980;font-size:var(--font-size-caption)}
+.patient-offer-card-meta>span>svg{color:#829568}
+.patient-offer-card-meta b{color:#55594f;font-size:var(--font-size-caption);font-weight:var(--font-weight-medium)}
+.patient-offer-card-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:14px}
+.patient-offer-view-btn{min-height:34px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #e2e6dc;border-radius:8px;background:#fff;color:#5c7440;font:var(--font-weight-semibold) var(--font-size-caption) var(--font-family-body);cursor:pointer;transition:background .18s,border-color .18s}
+.patient-offer-view-btn:hover{border-color:#cad8b8;background:#f7f9f3}
+.patient-offers-empty{max-width:430px;margin:0 auto;padding:52px 18px;text-align:center}
+.patient-offers-empty>span{width:48px;height:48px;margin:0 auto;display:grid;place-items:center;border-radius:14px;background:#eff5e7;color:#78944f}
+.patient-offers-empty h2{margin:14px 0 7px;color:#363a32;font:var(--font-weight-semibold) var(--font-size-subheading)/1.2 var(--font-family-heading)}
+.patient-offers-empty p{margin:0 auto;color:#858980;font-size:var(--font-size-label);line-height:1.65}
+
+/* ── Detail modal ─────────────────────────── */
+.patient-offer-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center}
+.patient-offer-overlay-backdrop{position:absolute;inset:0;background:#000000aa}
+.patient-offer-detail-panel{position:relative;width:min(580px,94vw);max-height:90vh;overflow-y:auto;background:#fff;border:1px solid #eceee8;border-radius:16px;box-shadow:0 14px 40px #23251d14;padding:26px}
+.patient-offer-detail-loading{padding:40px 18px;text-align:center;color:#858980}
+.patient-offer-detail-loading>span{width:48px;height:48px;margin:0 auto;display:grid;place-items:center;border-radius:14px;background:#eff5e7;color:#78944f}
+.patient-offer-detail-loading>p{margin:12px 0 0}
+.patient-offer-detail-error{padding:30px 10px;text-align:center;color:#8f3030}
+.patient-offer-detail-error>p{margin:0 0 14px}
+.patient-offer-detail-error>button{margin:0 5px;min-height:34px;padding:0 14px;border:1px solid #e2e6dc;border-radius:8px;background:#fff;color:#5c7440;font:var(--font-weight-semibold) var(--font-size-caption) var(--font-family-body);cursor:pointer}
+.patient-offer-detail-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
+.patient-offer-detail-header h2{margin:0 0 8px;color:#30332c;font:var(--font-weight-semibold) var(--font-size-subheading)/1.2 var(--font-family-heading)}
+.patient-offer-close{width:32px;height:32px;flex:0 0 32px;border:0;border-radius:50%;background:#f5f7f1;color:#72766d;cursor:pointer;display:grid;place-items:center}
+.patient-offer-close:hover{background:#e9eced}
+.patient-offer-detail-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:18px;color:#73776e;font-size:var(--font-size-caption)}
+.patient-offer-booking-success{display:flex;align-items:center;gap:8px;margin-bottom:14px;padding:10px 13px;border:1px solid #d7f0d7;border-radius:9px;background:#f2faf2;color:#3f6e3f;font-size:var(--font-size-label);font-weight:var(--font-weight-semibold)}
+.patient-offer-booking-error{margin-bottom:14px;padding:10px 13px;border:1px solid #ecc6c6;border-radius:9px;background:#fdf4f4;color:#8f3030;font-size:var(--font-size-label)}
+.patient-offer-slots-section{margin-bottom:16px}
+.patient-offer-slots-section h3{margin:0 0 10px;color:#41453c;font:var(--font-weight-semibold) var(--font-size-body-small)/1.3 var(--font-family-heading)}
+.patient-offer-no-slots{color:#858980;font-size:var(--font-size-label)}
+.patient-offer-slots-list{display:flex;flex-direction:column;gap:8px}
+.patient-offer-slot-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #eff0ec;border-radius:10px;background:#fbfcfa}
+.patient-offer-slot-card.booked{background:#f4f7fb;border-color:#dde6ef}
+.patient-offer-slot-card.withdrawn{background:#f9f7fa;border-color:#e8e0ee;opacity:.7}
+.patient-offer-slot-info{display:flex;flex-wrap:wrap;gap:6px 16px;min-width:0}
+.patient-offer-slot-info>span{display:flex;align-items:center;gap:5px;color:#55594f;font-size:var(--font-size-caption)}
+.patient-offer-slot-info>span>svg{color:#829568}
+.patient-offer-slot-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.patient-offer-slot-status{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:12px;font-size:var(--font-size-micro);font-weight:var(--font-weight-semibold);white-space:nowrap}
+.patient-offer-slot-status>i{width:5px;height:5px;border-radius:50%}
+.patient-offer-slot-status.available{background:#eff5e7;color:#5f7e3f}
+.patient-offer-slot-status.available>i{background:#87aa5a}
+.patient-offer-slot-status.booked{background:#eef3f8;color:#587694}
+.patient-offer-slot-status.booked>i{background:#7697b5}
+.patient-offer-slot-status.withdrawn{background:#f4eff8;color:#806894}
+.patient-offer-slot-status.withdrawn>i{background:#9982b1}
+.patient-offer-book-btn{min-height:30px;padding:0 12px;border:0;border-radius:7px;background:#caff54;color:#292b26;font:var(--font-weight-bold) var(--font-size-caption) var(--font-family-body);cursor:pointer;transition:background .18s}
+.patient-offer-book-btn:hover:not(:disabled){background:#bafa38}
+.patient-offer-book-btn:disabled{opacity:.65;cursor:default}
+
+/* ── Booking dialog ───────────────────────── */
+.patient-offer-booking-dialog{position:relative;z-index:10;width:min(400px,90vw);background:#fff;border:1px solid #eceee8;border-radius:14px;box-shadow:0 10px 30px #23251d14;padding:22px}
+.patient-offer-dialog-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.patient-offer-dialog-header h3{margin:0;color:#30332c;font:var(--font-weight-semibold) var(--font-size-body)/1.2 var(--font-family-heading)}
+.patient-offer-booking-slot-summary{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:16px;padding:10px 12px;border:1px solid #eff0ec;border-radius:9px;background:#fbfcfa}
+.patient-offer-booking-slot-summary>span{display:flex;align-items:center;gap:5px;color:#55594f;font-size:var(--font-size-caption)}
+.patient-offer-booking-slot-summary>span>svg{color:#829568}
+.patient-offer-field-label{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;color:#41453c;font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold)}
+.patient-offer-optional{font-weight:var(--font-weight-regular);color:#858980}
+.patient-offer-select{width:100%;min-height:38px;padding:0 10px;border:1px solid #d7d9d0;border-radius:9px;background:#fff;font:inherit;font-size:var(--font-size-label);color:#292b26}
+.patient-offer-select:focus{border-color:#91ad66;outline:2px solid #d7f0d7}
+.patient-offer-textarea{width:100%;min-height:70px;padding:10px 12px;border:1px solid #d7d9d0;border-radius:10px;background:#fff;font:inherit;font-size:var(--font-size-label);resize:vertical;color:#292b26}
+.patient-offer-textarea:focus{border-color:#91ad66;outline:2px solid #d7f0d7}
+.patient-offer-dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:4px}
+.patient-offer-cancel-btn{min-height:36px;padding:0 16px;border:1px solid #e2e6dc;border-radius:8px;background:#fff;color:#72766d;font:var(--font-weight-semibold) var(--font-size-caption) var(--font-family-body);cursor:pointer;transition:background .18s}
+.patient-offer-cancel-btn:hover{background:#f5f7f1}
+.patient-offer-confirm-btn{min-height:36px;padding:0 16px;border:0;border-radius:8px;background:#caff54;color:#292b26;font:var(--font-weight-bold) var(--font-size-caption) var(--font-family-body);cursor:pointer;transition:background .18s}
+.patient-offer-confirm-btn:hover:not(:disabled){background:#bafa38}
+.patient-offer-confirm-btn:disabled{opacity:.65;cursor:default}
+
+/* ── Messages ─────────────────────────────── */
+.patient-offer-messages-toggle{margin-bottom:10px}
+.patient-offer-messages-toggle-btn{display:inline-flex;align-items:center;gap:6px;padding:0;border:0;background:transparent;color:#637e43;font:var(--font-weight-semibold) var(--font-size-caption) var(--font-family-body);cursor:pointer}
+.patient-offer-messages-toggle-btn:hover{color:#425c2d}
+.patient-offer-messages-toggle-btn[aria-expanded="true"]>svg{transform:rotate(90deg)}
+.patient-offer-messages-section{padding:16px;border:1px solid #eff0ec;border-radius:12px;background:#fbfcfa}
+.patient-offer-messages-section h4{margin:0 0 12px;color:#41453c;font:var(--font-weight-semibold) var(--font-size-body-small)/1.3 var(--font-family-heading)}
+.patient-offer-compose{margin-bottom:14px}
+.patient-offer-compose-input{width:100%;min-height:52px;padding:10px 12px;border:1px solid #d7d9d0;border-radius:10px;background:#fff;font:inherit;font-size:var(--font-size-label);resize:vertical;color:#292b26}
+.patient-offer-compose-input:focus{border-color:#91ad66;outline:2px solid #d7f0d7}
+.patient-offer-compose-bar{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.patient-offer-char-count{color:#858980;font-size:var(--font-size-micro)}
+.patient-offer-char-count.over{color:#a45f4a;font-weight:var(--font-weight-semibold)}
+.patient-offer-send-btn{min-height:32px;padding:0 14px;border:0;border-radius:7px;background:#caff54;color:#292b26;font:var(--font-weight-bold) var(--font-size-caption) var(--font-family-body);cursor:pointer;transition:background .18s}
+.patient-offer-send-btn:hover:not(:disabled){background:#bafa38}
+.patient-offer-send-btn:disabled{opacity:.65;cursor:default}
+.patient-offer-send-error{margin:6px 0 0;color:#a45f4a;font-size:var(--font-size-caption)}
+.patient-offer-messages-error{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;padding:10px 12px;border:1px solid #ecc6c6;border-radius:9px;background:#fdf4f4;color:#8f3030;font-size:var(--font-size-caption)}
+.patient-offer-messages-error>button{min-height:30px;padding:0 10px;border:1px solid #dfe5d6;border-radius:7px;background:#fff;color:#5d7544;font:var(--font-weight-semibold) var(--font-size-micro) var(--font-family-body);cursor:pointer}
+.patient-offer-messages-loading{margin:0;padding:18px 0;text-align:center;color:#858980;font-size:var(--font-size-label)}
+.patient-offer-messages-empty{margin:0;padding:18px 0;text-align:center;color:#858980;font-size:var(--font-size-label)}
+.patient-offer-messages-list{display:flex;flex-direction:column;gap:8px}
+.patient-offer-message{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border:1px solid #eff0ec;border-radius:10px;background:#fff}
+.patient-offer-message.is-own{background:#f5fae8;border-color:#e1ecd2}
+.patient-offer-message-sender{color:#41453c;font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold)}
+.patient-offer-message-body{color:#55594f;font-size:var(--font-size-label);line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.patient-offer-message-time{color:#969990;font-size:var(--font-size-micro)}
+.patient-offer-load-more{min-height:32px;padding:0 12px;margin:6px auto 0;border:1px solid #e3e7dc;border-radius:8px;background:#fff;color:#62665c;font:var(--font-weight-semibold) var(--font-size-caption) var(--font-family-body);cursor:pointer;transition:background .18s}
+.patient-offer-load-more:hover{background:#f7f9f3}
+.patient-offer-load-more:disabled{opacity:.65;cursor:default}
+
+/* ── Responsive ───────────────────────────── */
+@media(max-width:700px){.patient-offers-page .patient-dashboard-main{padding-top:25px}.patient-offers-heading{align-items:flex-start;margin-bottom:18px}.patient-offers-heading h1{font-size:var(--font-size-section-title);letter-spacing:-.6px}.patient-offers-panel{padding:15px;border-radius:13px}.patient-offers-toolbar{align-items:flex-end;gap:10px;padding-bottom:14px}.patient-offer-card{padding:13px}.patient-offer-card-main{grid-template-columns:45px minmax(0,1fr) auto;gap:9px}.patient-offer-card-meta{gap:9px 15px;margin-left:54px;margin-top:12px;padding-top:11px}.patient-offer-card-actions{margin-top:12px}.patient-offer-detail-panel{width:min(580px,96vw);padding:20px}.patient-offer-booking-dialog{width:min(400px,94vw);padding:18px}.patient-offer-slot-card{flex-direction:column;align-items:flex-start;gap:8px}}
+@media(max-width:460px){.patient-offers-heading{flex-direction:column;gap:13px}.patient-offers-toolbar{align-items:flex-start;flex-direction:column}.patient-offer-card-main{grid-template-columns:42px minmax(0,1fr);gap:9px}.patient-offer-status{grid-column:2;justify-self:start}.patient-offer-card-meta{margin-left:0;gap:9px 13px}.patient-offer-card-actions{justify-content:flex-start}.patient-offers-empty{padding:40px 12px}.patient-offer-detail-panel{padding:16px;border-radius:13px}.patient-offer-booking-dialog{padding:14px}.patient-offer-slot-info{gap:4px 10px}.patient-offer-slot-actions{width:100%;justify-content:space-between}}

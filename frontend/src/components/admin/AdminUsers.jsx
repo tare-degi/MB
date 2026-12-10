@@ -1,238 +1,259 @@
-import { useMemo, useState } from 'react'
-import SelectDropdown from '../common/SelectDropdown.jsx'
-import { AdminHeader, AdminIcon, AdminSidebar } from './AdminLayout.jsx'
-import { adminPatients } from './adminDemoData.js'
-import { loadDirectoryDoctors, isPendingVerification, isDoctorAccountInactive } from '../../data/doctorDirectory.js'
-import './AdminDashboard.css'
+import { useCallback, useEffect, useState } from 'react'
+import { getAdminPatients, getPatientProfile, getPatientAppointments } from '../../api/adminPatients.js'
+import { useAuth } from '../../context/AuthContext.jsx'
+import { ApiRequestError } from '../../api/client.js'
+import { AdminHeader, AdminSidebar } from './AdminLayout.jsx'
+import '../patient/PatientDashboard.css'
+import './AdminUsers.css'
 
-// Admin user management (read-only). Users are aggregated from existing
-// Carepoint data sources: the patient demo list (adminPatients), the shared
-// doctor directory (loadDirectoryDoctors), and the demo admin account.
-// No backend or database exists — this is a frontend-only preview.
+const PAGE_SIZE = 12
+const VALID_STATUSES = ['active', 'inactive', 'suspended', 'pending', 'deleted']
 
-const ADMIN_USER = {
-  id: 'ADMIN-001',
-  name: 'Administrator',
-  email: 'admin@carepoint.demo',
-  role: 'Admin',
-  status: 'ACTIVE',
-  joined: 'Jan 1, 2026',
-  avatar: 'AD',
+function AdminUserField({ label, value }) {
+  return (
+    <div className="patient-profile-field">
+      <label>{label}</label>
+      <span className="patient-profile-value">{value ?? <span className="muted">—</span>}</span>
+    </div>
+  )
 }
 
-function initialsOf(name = '') {
-  const parts = String(name).replace(/^Dr\.?\s*/i, '').trim().split(/\s+/).filter(Boolean)
-  return parts.slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'US'
+function UserRow({ user, onSelect }) {
+  const displayName = user.name || [user.firstName, user.lastName].filter(Boolean).join(' ') || user.email
+  return (
+    <button type="button" className="doctor-profile-row" onClick={() => onSelect(user)}>
+      <span className="patient-profile-label">{displayName}</span>
+      <span className="patient-profile-label">{user.email}</span>
+      <span className={`patient-profile-badge status-${user.status}`}>{user.status}</span>
+    </button>
+  )
 }
 
-function formatStatusLabel(status) {
-  const map = {
-    ACTIVE: 'Active',
-    INACTIVE: 'Inactive',
-    AVAILABLE: 'Available',
-    UNAVAILABLE: 'Unavailable',
-    ON_LEAVE: 'On Leave',
-    PENDING: 'Pending',
-    VERIFIED: 'Verified',
-  }
-  return map[status] ?? status
-}
-
-function normalizePatient(patient) {
-  return {
-    id: patient.id,
-    name: patient.name,
-    email: patient.email,
-    role: 'Patient',
-    status: patient.status,
-    joined: patient.joined,
-    avatar: initialsOf(patient.name),
-    details: {
-      'Patient ID': patient.id,
-      Name: patient.name,
-      Email: patient.email,
-      Role: 'Patient',
-      'Account status': patient.status,
-      Joined: patient.joined,
-    },
-  }
-}
-
-function normalizeDoctor(doctor) {
-  const pending = isPendingVerification(doctor)
-  const deactivated = isDoctorAccountInactive(doctor)
-  const accountStatus = deactivated ? 'INACTIVE' : 'ACTIVE'
-  const displayStatus = deactivated ? 'INACTIVE' : (doctor.status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE')
-  const verification = pending ? 'PENDING' : 'VERIFIED'
-  const joined = doctor.addedByAdmin ? 'Added by admin' : (doctor.submittedByDoctor ? 'Submitted by doctor' : 'Directory member')
-
-  return {
-    id: doctor.id,
-    name: doctor.name,
-    email: doctor.email || '—',
-    role: 'Doctor',
-    status: displayStatus,
-    verification,
-    accountStatus,
-    availability: doctor.availability,
-    specialty: doctor.specialty,
-    joined,
-    avatar: initialsOf(doctor.name),
-    details: {
-      'Doctor ID': doctor.id,
-      Name: doctor.name,
-      Email: doctor.email || '—',
-      Role: 'Doctor',
-      Specialty: doctor.specialty,
-      Experience: doctor.experience ? `${doctor.experience} years` : '—',
-      Location: doctor.location,
-      'Account status': accountStatus === 'ACTIVE' ? 'Active' : 'Deactivated',
-      'Verification': pending ? 'Verification pending' : 'Verified',
-      Availability: doctor.availability,
-      'Directory status': formatStatusLabel(doctor.status),
-      Joined: joined,
-    },
-  }
-}
-
-const adminUserRecord = {
-  id: ADMIN_USER.id,
-  name: ADMIN_USER.name,
-  email: ADMIN_USER.email,
-  role: 'Admin',
-  status: 'ACTIVE',
-  joined: ADMIN_USER.joined,
-  avatar: ADMIN_USER.avatar,
-  details: {
-    'Admin ID': ADMIN_USER.id,
-    Name: ADMIN_USER.name,
-    Email: ADMIN_USER.email,
-    Role: 'Admin',
-    'Account status': 'Active',
-    Joined: ADMIN_USER.joined,
-  },
-}
-
-function UserRow({ user, onViewDetails }) {
-  const statusClass = user.status === 'ACTIVE' || user.status === 'Active' ? 'active' : 'inactive'
-  const statusLabel = user.status === 'ACTIVE' || user.status === 'Active' ? 'Active' : 'Inactive'
-  const roleLabel = user.role
-  const verificationLabel = user.verification ? ` · ${user.verification === 'VERIFIED' ? 'Verified' : 'Verification pending'}` : ''
-
-  return <article className="doctor-appointment-card">
-    <div className="doctor-appointment-main">
-      <span className="doctor-patient-avatar" aria-hidden="true">{user.avatar}</span>
-      <div className="doctor-appointment-patient">
-        <h3>{user.name}</h3>
-        <p>{roleLabel}{verificationLabel}</p>
+function UserCard({ user }) {
+  const displayName = user.name || [user.firstName, user.lastName].filter(Boolean).join(' ') || user.email
+  return (
+    <article className="patient-profile-card">
+      <div className="patient-profile-head">
+        <span className="patient-profile-avatar">{(displayName || 'U').charAt(0).toUpperCase()}</span>
+        <div className="patient-profile-head-copy">
+          <span className="patient-profile-name">{displayName}</span>
+          <span className="patient-profile-email">{user.email}</span>
+        </div>
       </div>
-      <span className={`doctor-status-pill ${statusClass}`}><i />{statusLabel}</span>
-    </div>
-    <div className="doctor-appointment-meta">
-      <span><AdminIcon name="file" size={15} />{user.id}</span>
-      <span><AdminIcon name="mail" size={15} />{user.email}</span>
-      {user.specialty && <span><AdminIcon name="grid" size={15} />{user.specialty}</span>}
-    </div>
-    <div className="doctor-appointment-actions">
-      <button type="button" className="doctor-action-secondary" onClick={onViewDetails}>View details</button>
-    </div>
-  </article>
-}
-
-function DetailRow({ label, value, wide }) {
-  if (!value && value !== 0) return null
-  return <div className={wide ? 'doctor-detail-wide' : undefined}><dt>{label}</dt><dd>{value}</dd></div>
-}
-
-function UserDetails({ user, onClose }) {
-  return <div className="doctor-appointments-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>
-    <section className="doctor-appointments-dialog" role="dialog" aria-modal="true" aria-labelledby="user-details-title" aria-describedby="user-details-note">
-      <button type="button" className="doctor-dialog-close" onClick={onClose} aria-label="Close user details"><AdminIcon name="close" size={18} /></button>
-      <span className="patient-overline">USER PROFILE</span>
-      <h2 id="user-details-title">{user.name}</h2>
-      <p id="user-details-note" className="doctor-dialog-intro">Read-only user profile from Carepoint data sources. Account actions for patients and doctors remain in their respective management sections.</p>
-      <dl className="doctor-detail-list">
-        {Object.entries(user.details).map(([label, value]) => (
-          <DetailRow key={label} label={label} value={value} wide={typeof value === 'string' && value.length > 50} />
-        ))}
-      </dl>
-      <p className="doctor-dialog-demo-note">Demo only. User data comes from the patient demo list, the shared doctor directory, and the demo admin account. No backend or database is connected.</p>
-      <div className="doctor-dialog-actions"><button type="button" className="doctor-action-secondary" onClick={onClose}>Close</button></div>
-    </section>
-  </div>
+      <div className="patient-profile-fields">
+        <AdminUserField label="Email" value={user.email} />
+        <AdminUserField label="Phone" value={user.phone} />
+        <AdminUserField label="Account status" value={user.status} />
+        <AdminUserField label="Email verified" value={user.emailVerified ? 'Yes' : 'No'} />
+        <AdminUserField
+          label="Created"
+          value={user.createdAt ? new Date(user.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : null}
+        />
+        {user.dateOfBirth && <AdminUserField label="Date of birth" value={user.dateOfBirth} />}
+        {user.gender && <AdminUserField label="Gender" value={user.gender} />}
+        {user.address && <AdminUserField label="Address" value={user.address} />}
+      </div>
+    </article>
+  )
 }
 
 export default function AdminUsers() {
-  const [query, setQuery] = useState('')
-  const [roleFilter, setRoleFilter] = useState('ALL')
-  const [statusFilter, setStatusFilter] = useState('ALL')
-  const [selectedId, setSelectedId] = useState(null)
+  const { isAdmin, isSuperAdmin } = useAuth()
+  const [users, setUsers] = useState([])
+  const [pagination, setPagination] = useState(null)
+  const [selectedUser, setSelectedUser] = useState(null)
+  const [userDetail, setUserDetail] = useState(null)
+  const [appointments, setAppointments] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState('')
+  const [page, setPage] = useState(1)
 
-  const doctors = loadDirectoryDoctors()
-  const normalizedPatients = useMemo(() => adminPatients.map(normalizePatient), [])
-  const normalizedDoctors = useMemo(() => doctors.map(normalizeDoctor), [doctors])
-  const allUsers = useMemo(() => [adminUserRecord, ...normalizedPatients, ...normalizedDoctors], [normalizedPatients, normalizedDoctors])
+  const loadUsers = useCallback(async () => {
+    setError('')
+    try {
+      const result = await getAdminPatients({
+        page,
+        limit: PAGE_SIZE,
+        search: search || undefined,
+        status: statusFilter || undefined,
+      })
+      setUsers(result.patients)
+      setPagination(result.pagination)
+    } catch (err) {
+      if (err instanceof ApiRequestError && (err.status === 404 || err.status === 503)) {
+        setError('User management API is currently offline on this server. User directory data will become available when the patient admin service is enabled in Phase 2.')
+      } else if (err instanceof ApiRequestError) {
+        setError(err.message)
+      } else {
+        setError('Could not load user accounts.')
+      }
+    } finally {
+      setLoading(false)
+    }
+  }, [page, search, statusFilter])
 
-  const roleOptions = useMemo(() => [
-    { value: 'ALL', label: 'All roles' },
-    { value: 'Patient', label: 'Patient' },
-    { value: 'Doctor', label: 'Doctor' },
-    { value: 'Admin', label: 'Admin' },
-  ], [])
-
-  const statusOptions = useMemo(() => {
-    const statuses = [...new Set(allUsers.map(u => u.status).filter(Boolean))]
-    return [
-      { value: 'ALL', label: 'All statuses' },
-      ...statuses.sort().map(value => ({ value, label: formatStatusLabel(value) })),
-    ]
-  }, [allUsers])
-
-  const filteredUsers = useMemo(() => {
-    const term = query.trim().toLowerCase()
-    return allUsers.filter(user => {
-      const matchesQuery = !term || user.name.toLowerCase().includes(term) || user.email.toLowerCase().includes(term) || user.id.toLowerCase().includes(term)
-      const matchesRole = roleFilter === 'ALL' || user.role === roleFilter
-      const matchesStatus = statusFilter === 'ALL' || user.status === statusFilter
-      return matchesQuery && matchesRole && matchesStatus
-    })
-  }, [allUsers, query, roleFilter, statusFilter])
-
-  const filtersActive = query.trim() !== '' || roleFilter !== 'ALL' || statusFilter !== 'ALL'
-
-  const clearFilters = () => {
-    setQuery('')
-    setRoleFilter('ALL')
-    setStatusFilter('ALL')
+  const handleSearchChange = (event) => {
+    setSearch(event.target.value)
+    setPage(1)
   }
 
-  const selectedUser = allUsers.find(u => u.id === selectedId) ?? null
+  const handleStatusChange = (event) => {
+    setStatusFilter(event.target.value)
+    setPage(1)
+  }
 
-  return <div className="patient-dashboard admin-dashboard">
-    <AdminHeader />
-    <div className="patient-dashboard-shell">
-      <AdminSidebar activeSection="users" />
-      <main className="patient-dashboard-main">
-        <div className="patient-dashboard-heading">
-          <div><span className="patient-overline">ADMIN · MANAGE</span><h1>Users</h1><p>View all accounts across patients, doctors, and administrators. This page is read-only.</p></div>
-        </div>
-        <div className="doctor-demo-note"><span>DEMO</span> User records are aggregated from the patient demo list, the shared doctor directory (including session-added and submission-derived doctors), and the demo admin account. No backend or database is connected.</div>
+  const handlePageChange = (pageNumber) => {
+    setLoading(true)
+    setPage(pageNumber)
+  }
 
-        <section className="doctor-appointments-panel" aria-label="User accounts">
-          <div className="doctor-appointments-toolbar">
-            <div><h2>User accounts</h2><span>{filteredUsers.length} {filteredUsers.length === 1 ? 'user' : 'users'}</span></div>
-            <label className="doctor-appointments-search"><span className="visually-hidden">Search users</span><AdminIcon name="search" size={17} /><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search name, email, or ID" /></label>
-            <div className="doctor-appointments-filter"><SelectDropdown label="Role" value={roleFilter} options={roleOptions} onChange={setRoleFilter} /></div>
-            <div className="doctor-appointments-filter"><SelectDropdown label="Status" value={statusFilter} options={statusOptions} onChange={setStatusFilter} /></div>
+  const handleSelectUser = (user) => {
+    setSelectedUser(user)
+    setUserDetail(null)
+    setAppointments([])
+  }
+
+  const loadUserDetail = useCallback(async () => {
+    if (!selectedUser?.id) return
+    setError('')
+    try {
+      const [detail, appts] = await Promise.all([
+        getPatientProfile(selectedUser.id),
+        getPatientAppointments(selectedUser.id),
+      ])
+      setUserDetail(detail)
+      setAppointments(appts?.appointments || appts || [])
+    } catch (err) {
+      setError(err instanceof ApiRequestError ? err.message : 'Could not load user details.')
+    } finally {
+      setLoading(false)
+    }
+  }, [selectedUser])
+
+  useEffect(() => {
+    loadUsers()
+  }, [loadUsers])
+
+  useEffect(() => {
+    if (selectedUser) loadUserDetail()
+  }, [selectedUser, loadUserDetail])
+
+  const totalPages = Math.ceil((pagination?.total ?? 0) / PAGE_SIZE)
+  const hasPrev = page > 1
+  const hasNext = page < totalPages
+
+  if (!isAdmin && !isSuperAdmin) return null
+
+  return (
+    <div className="patient-dashboard admin-dashboard" id="admin-users">
+      <AdminHeader />
+      <div className="patient-dashboard-shell">
+        <AdminSidebar activeSection="users" />
+        <main className="patient-dashboard-main admin-dashboard-main">
+          <div className="patient-dashboard-heading">
+            <div>
+              <span className="patient-overline">ADMIN · MANAGE</span>
+              <h1>User Management</h1>
+              <p>View registered accounts, profile details, and account status.</p>
+            </div>
+            <div className="patient-section-actions">
+              <input
+                className="patient-profile-search"
+                type="search"
+                placeholder="Search by name or email"
+                value={search}
+                onChange={handleSearchChange}
+              />
+              <select className="select-dropdown-trigger" value={statusFilter} onChange={handleStatusChange}>
+                <option value="">All account statuses</option>
+                {VALID_STATUSES.map(status => (
+                  <option key={status} value={status}>{status.charAt(0).toUpperCase() + status.slice(1)}</option>
+                ))}
+              </select>
+            </div>
           </div>
-          {filteredUsers.length
-            ? <div className="doctor-appointment-list">{filteredUsers.map(user => <UserRow key={user.id} user={user} onViewDetails={() => setSelectedId(user.id)} />)}</div>
-            : <div className="doctor-empty-state"><AdminIcon name="person" size={22} /><b>No users match your search</b><p>Try a different name, email, ID, role, or status.</p>{filtersActive && <button type="button" className="doctor-action-secondary admin-empty-action" onClick={clearFilters}>Clear filters</button>}</div>}
-        </section>
 
-        <div className="page-return-area"><a className="page-return-button" href="/admin/dashboard">Back to Admin Dashboard</a></div>
-      </main>
+          {error && <div className="doctor-profile-alert doctor-profile-alert-error" role="alert">{error}</div>}
+
+          {loading && (
+            <div className="patient-profile-empty">
+              <span>Loading user accounts…</span>
+            </div>
+          )}
+
+          {!loading && (
+            <>
+              <section className="patient-section">
+            <div className="patient-section-heading">
+              <div>
+                <span className="patient-overline">USER DIRECTORY</span>
+                <h2>Accounts ({pagination?.total ?? users.length})</h2>
+              </div>
+            </div>
+            <div className="patient-profile-grid">
+              {users.length > 0 ? (
+                users.map(user => (
+                  <UserRow key={user.id} user={user} onSelect={handleSelectUser} />
+                ))
+              ) : (
+                <div className="patient-profile-empty">
+                  <span>No users found</span>
+                  <p className="patient-profile-empty-text">
+                    {search || statusFilter ? 'Try adjusting your search or filters.' : 'No user accounts available.'}
+                  </p>
+                </div>
+              )}
+            </div>
+            {pagination && pagination.total > 0 && (
+              <div className="patient-profile-pagination">
+                <span>{page} of {pagination.totalPages}</span>
+                <div className="patient-profile-pagination-buttons">
+                  <button type="button" className="patient-profile-pagination-btn" disabled={!hasPrev} onClick={() => handlePageChange(page - 1)}>Previous</button>
+                  <button type="button" className="patient-profile-pagination-btn" disabled={!hasNext} onClick={() => handlePageChange(page + 1)}>Next</button>
+                </div>
+              </div>
+            )}
+          </section>
+
+          {selectedUser && (
+            <section className="patient-section patient-profile-section">
+              <div className="patient-section-heading">
+                <div>
+                  <span className="patient-overline">USER DETAILS</span>
+                  <h2>{selectedUser.name || [selectedUser.firstName, selectedUser.lastName].filter(Boolean).join(' ') || selectedUser.email}</h2>
+                </div>
+                <button type="button" className="patient-profile-close" onClick={() => setSelectedUser(null)}>Close</button>
+              </div>
+              <div className="patient-profile-wrapper">
+                <UserCard user={userDetail ?? selectedUser} />
+                {appointments.length > 0 && (
+                  <div className="patient-profile-appointments">
+                    <div className="patient-section-heading">
+                      <div>
+                        <span className="patient-overline">APPOINTMENT HISTORY</span>
+                        <h2>Appointments</h2>
+                      </div>
+                    </div>
+                    <div className="patient-profile-appointments-list">
+                      {appointments.map(appt => (
+                        <div key={appt.id} className="patient-profile-appointment">
+                          <span className="patient-profile-label">{appt.reference}</span>
+                          <span className="patient-profile-value">{appt.doctorName || appt.doctor?.name || 'Doctor'}</span>
+                          <span className="patient-profile-value">{appt.scheduledDate}</span>
+                          <span className={`patient-profile-badge status-${appt.status}`}>{appt.status}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+          </>)}
+        </main>
+      </div>
     </div>
-    {selectedUser && <UserDetails user={selectedUser} onClose={() => setSelectedId(null)} />}
-  </div>
+  )
 }

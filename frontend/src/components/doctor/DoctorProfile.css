@@ -27,7 +27,11 @@
 .doctor-profile-field>input:focus,.doctor-profile-field>textarea:focus,.doctor-profile-password-input>input:focus{border-color:#91ad66;box-shadow:0 0 0 3px #b8d88b35}
 .doctor-profile-field>input[aria-invalid="true"],.doctor-profile-field>textarea[aria-invalid="true"],.doctor-profile-password-input>input[aria-invalid="true"]{border-color:#c76d68;box-shadow:0 0 0 3px #c76d6824}
 .doctor-profile-value{min-height:38px;margin:0;padding:9px 0;color:#454940;font-size:var(--font-size-label);line-height:1.55;overflow-wrap:anywhere;white-space:pre-line}
-.doctor-profile-field .select-dropdown{gap:6px}.doctor-profile-field .select-dropdown-label{font-size:var(--font-size-label)}.doctor-profile-field .select-dropdown-control{min-height:41px;border-radius:9px}.doctor-profile-field .select-dropdown-trigger{min-height:39px;font-size:var(--font-size-label)}
+.doctor-profile-field .select-dropdown{gap:6px}.doctor-profile-field .select-dropdown-label{font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold);letter-spacing:.8px;color:#4a4e44}
+.doctor-profile-field .select-dropdown-control{min-height:41px;border:1px solid #e2e5e0;border-radius:9px;background:#fff}
+.doctor-profile-field .select-dropdown-control:hover{border-color:#c8cfc4}
+.doctor-profile-field .select-dropdown-control:focus-within,.doctor-profile-field .select-dropdown-control.is-open{border-color:#91ad66;box-shadow:0 0 0 3px rgba(145,173,102,0.2)}
+.doctor-profile-field .select-dropdown-trigger{min-height:39px;padding:0 12px;font-size:var(--font-size-label)}
 .doctor-profile-error{color:#ae514d;font-size:var(--font-size-caption);line-height:1.4}
 .doctor-profile-demo-caption{margin:14px 0 0;color:#92968d;font-size:var(--font-size-caption);line-height:1.5}
 .doctor-profile-notice{margin:0 0 14px;padding:10px 12px;border:1px solid #dfe8d4;border-radius:9px;background:#f5f9ef;color:#617a45;font-size:var(--font-size-caption);line-height:1.5}

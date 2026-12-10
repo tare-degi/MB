@@ -1,0 +1,48 @@
+import createApp from './app.js'
+import { closePool } from './db/pool.js'
+
+// Load `.env` from the backend folder when it exists. Using the runtime's
+// built-in loader keeps the dependency list down to Express.
+try {
+  process.loadEnvFile()
+} catch {
+  // No .env file (normal on a fresh clone) — fall back to the defaults below.
+}
+
+const port = Number.parseInt(process.env.PORT ?? '', 10) || 5050
+
+const app = createApp()
+
+const server = app.listen(port, () => {
+  console.log(`Carepoint backend listening on http://localhost:${port}`)
+  console.log(`Health check: http://localhost:${port}/api/health`)
+})
+
+server.on('error', error => {
+  if (error.code === 'EADDRINUSE') {
+    console.error(`Port ${port} is already in use. Set a free PORT in backend/.env and retry.`)
+  } else {
+    console.error(error)
+  }
+  process.exit(1)
+})
+
+// Graceful shutdown: stop accepting new requests, close the pooled database
+// connections cleanly, then exit.
+async function shutdown(signal) {
+  console.log(`${signal} received, shutting down...`)
+  server.close(async () => {
+    try {
+      await closePool()
+      console.log('Database pool closed.')
+    } catch (error) {
+      console.error('Error while closing the database pool.', error)
+    }
+    process.exit(0)
+  })
+  // Failsafe: never hang forever if a connection refuses to close.
+  setTimeout(() => process.exit(1), 5000).unref()
+}
+
+process.on('SIGINT', () => shutdown('SIGINT'))
+process.on('SIGTERM', () => shutdown('SIGTERM'))

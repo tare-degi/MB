@@ -12,7 +12,7 @@ const defaultSettings = {
   // General
   platformName: 'Carepoint',
   platformDescription: 'Your trusted healthcare booking platform',
-  contactEmail: 'support@carepoint.demo',
+  contactEmail: 'carepointsupport2@gmail.com',
   contactPhone: '+1 (555) 000-0000',
 
   // Appointment Settings

@@ -1,0 +1,40 @@
+.admin-invitations-dashboard .patient-dashboard-main{max-width:1180px}
+.admin-invitation-card,.admin-invitation-result{border:1px solid #e8ebe3;border-radius:16px;background:#fff;box-shadow:0 10px 28px #2427200a}
+.admin-invitation-card{max-width:760px;padding:24px}
+.admin-invitation-card-heading{display:flex;align-items:center;gap:14px;padding-bottom:20px;border-bottom:1px solid #eff0ec}
+.admin-invitation-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#f1f5ea;color:#718d4a}
+.admin-invitation-card-heading h2,.admin-invitation-result h2{margin:0;color:#292a26;font:var(--font-weight-semibold) var(--font-size-subheading)/1.25 var(--font-family-heading)}
+.admin-invitation-card-heading p,.admin-invitation-result p{margin:5px 0 0;color:#777a72;font-size:var(--font-size-body-small);line-height:1.55}
+.admin-invitation-form{display:grid;grid-template-columns:1fr 1fr;gap:17px;margin-top:20px}
+.admin-invitation-field{display:flex;min-width:0;flex-direction:column;gap:7px}
+.admin-invitation-field label{color:#4a4e44;font-size:var(--font-size-label);font-weight:var(--font-weight-semibold)}
+.admin-invitation-field input{width:100%;min-height:46px;padding:0 12px;border:1px solid #e2e5dc;border-radius:10px;background:#fff;color:#292a26;font-size:var(--font-size-body-small);outline:0;transition:border-color .18s ease,box-shadow .18s ease}
+.admin-invitation-field input:focus{border-color:#98ad73;box-shadow:0 0 0 3px #b8d88b2b}
+.admin-invitation-field input[aria-invalid="true"]{border-color:#be6b63}
+.admin-invitation-field-error,.admin-invitation-form>.auth-submit-error,.admin-invitation-form>.auth-submit-notice{grid-column:1/-1;margin:0}
+.admin-invitation-button,.admin-invitation-revoke,.admin-invitation-retry{min-height:43px;padding:0 17px;border:0;border-radius:9px;font-size:var(--font-size-label);font-weight:var(--font-weight-bold);transition:background-color .18s ease,transform .18s ease}
+.admin-invitation-button{grid-column:1/-1;justify-self:start;background:#caff54;color:#22251f}
+.admin-invitation-button:hover:not(:disabled){background:#bafa38;transform:translateY(-1px)}
+.admin-invitation-button:disabled,.admin-invitation-revoke:disabled{opacity:.68;cursor:wait}
+.admin-invitation-result{max-width:760px;display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:18px;padding:20px 24px}
+.admin-invitation-result h2{margin-top:7px}
+.admin-invitation-result p strong{color:#42483b;font-weight:var(--font-weight-semibold)}
+.admin-invitation-revoke{flex-shrink:0;border:1px solid #ead3cf;background:#fff7f5;color:#a34943}
+.admin-invitation-revoke:hover:not(:disabled){background:#ffebe7}
+.admin-invitation-revoked{flex-shrink:0;padding:7px 11px;border-radius:20px;background:#f1f2ee;color:#72766c;font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold)}
+.admin-invitation-list-note{max-width:760px;margin:15px 2px 0;color:#85887f;font-size:var(--font-size-caption);line-height:1.6}
+.admin-invitation-acceptance-page .auth-form-heading{margin-bottom:20px}
+.admin-invitation-identity{display:flex;flex-direction:column;gap:5px;margin:18px 0;padding:13px 14px;border:1px solid #e4ead9;border-radius:10px;background:#f7f9f3;color:#4e5942}
+.admin-invitation-identity strong{font-size:var(--font-size-label);font-weight:var(--font-weight-semibold)}
+.admin-invitation-identity span,.admin-invitation-identity small{font-size:var(--font-size-caption);color:#72766c}
+.admin-invitation-acceptance-page .auth-submit-error,.admin-invitation-acceptance-page .auth-submit-notice{margin:16px 0}
+.admin-invitation-retry{margin-top:16px;background:#f1f5ea;color:#566c3c}
+.admin-invitation-retry:hover{background:#e8f0dc}
+
+@media(max-width:700px){
+  .admin-invitation-card{padding:19px}
+  .admin-invitation-form{grid-template-columns:1fr}
+  .admin-invitation-field-error,.admin-invitation-form>.auth-submit-error,.admin-invitation-form>.auth-submit-notice,.admin-invitation-button{grid-column:1}
+  .admin-invitation-button{width:100%}
+  .admin-invitation-result{align-items:flex-start;flex-direction:column;padding:19px}
+}

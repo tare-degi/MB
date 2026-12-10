@@ -1,0 +1,78 @@
+/* Premium Doctor Notifications — shared .dwp-* primitives reused by Reviews/Account */
+.doctor-workspace-page{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:16px;color:#2b2f28}
+.dwp-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:24px 26px;border:1px solid #e6ebe0;border-radius:18px;background:linear-gradient(180deg,#fff,#fbfcfa);box-shadow:0 10px 30px rgba(35,37,29,.05)}
+.dwp-hero-copy{min-width:0;flex:1}
+.dwp-hero-copy .patient-overline{color:#70835c}
+.dwp-hero-copy h1{margin:6px 0 8px;color:#252823;font:var(--font-weight-semibold) clamp(1.5rem,1.2rem + 1vw,1.95rem)/1.12 var(--font-family-heading);letter-spacing:-.03em}
+.dwp-hero-copy p{margin:0;max-width:72ch;color:#636962;font-size:var(--font-size-body-small,13px);line-height:1.65}
+.dwp-hero-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.dwp-stat-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:84px;padding:10px 14px;border:1px solid #dfe6d8;border-radius:14px;background:#f8fbf4}
+.dwp-stat-chip b{color:#4f6f36;font:var(--font-weight-semibold) 1.35rem/1 var(--font-family-heading)}
+.dwp-stat-chip span{margin-top:4px;color:#73806a;font-size:11px;font-weight:var(--font-weight-medium)}
+.dwp-btn-secondary,.dwp-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 15px;border-radius:11px;font:var(--font-weight-semibold) var(--font-size-caption) var(--font-family-body);cursor:pointer;transition:background .18s,border-color .18s,box-shadow .18s}
+.dwp-btn-secondary{border:1px solid #d7dfcf;background:#fff;color:#536b3b}
+.dwp-btn-secondary:hover:not(:disabled){background:#f6faf1;border-color:#c6d4b8}
+.dwp-btn-primary{border:1px solid #caff54;background:#caff54;color:#303b23;box-shadow:0 6px 16px rgba(154,183,122,.2)}
+.dwp-btn-primary:hover:not(:disabled){background:#bdf045;border-color:#bdf045}
+.dwp-btn-secondary:disabled,.dwp-btn-primary:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+.dwp-btn-secondary:focus-visible,.dwp-btn-primary:focus-visible,.dwp-filter:focus-visible,.dn-read-btn:focus-visible{outline:2px solid #9ab77a;outline-offset:2px}
+.dwp-filters{display:flex;flex-wrap:wrap;gap:8px}
+.dwp-filter{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 12px;border:1px solid #dfe5da;background:#fff;color:#5f6659;border-radius:999px;font:var(--font-weight-medium) var(--font-size-caption) var(--font-family-body);cursor:pointer}
+.dwp-filter small{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#f1f4ec;color:#697163;font-size:11px;font-weight:var(--font-weight-semibold)}
+.dwp-filter.is-active{border-color:#b9ce9f;background:#f2f7eb;color:#486133}
+.dwp-filter.is-active small{background:#e4efd8;color:#486133}
+.dwp-alert{display:flex;align-items:flex-start;gap:10px;padding:13px 15px;border-radius:14px;border:1px solid #e7ece2;background:#fff;font-size:var(--font-size-caption);line-height:1.55}
+.dwp-alert p{margin:0}
+.dwp-alert.is-error{border-color:#ecd2ce;background:#fdf4f3;color:#974945}
+.dwp-alert.is-success{border-color:#d7e5c6;background:#f5f9ef;color:#557038}
+.dwp-alert.is-warning{border-color:#ead7c9;background:#fffaf6;color:#945b2d}
+.dwp-alert.is-info{border-color:#d6e1ed;background:#f6f9fc;color:#49627e}
+.dwp-state{display:flex;align-items:flex-start;gap:14px;padding:22px 22px;border:1px solid #e7ece2;border-radius:18px;background:#fff;box-shadow:0 6px 22px rgba(35,37,29,.04)}
+.dwp-state-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:#f2f6ec;color:#628042;border:1px solid #e1ead6}
+.dwp-state h2{margin:0;color:#2f332c;font:var(--font-weight-semibold) 1rem/1.25 var(--font-family-heading)}
+.dwp-state p{margin:5px 0 0;color:#6b7066;font-size:var(--font-size-caption);line-height:1.6}
+.dwp-card{padding:22px 24px;border:1px solid #e7ece2;border-radius:18px;background:#fff;box-shadow:0 6px 22px rgba(35,37,29,.045)}
+.dwp-card-head{display:flex;align-items:flex-start;gap:13px;margin-bottom:18px}
+.dwp-card-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:12px;background:#f2f6ec;color:#5f7d3d;border:1px solid #e1ead6}
+.dwp-card-head .patient-overline{color:#748562}
+.dwp-card-head h2{margin:4px 0 5px;color:#2b2f28;font:var(--font-weight-semibold) 1.05rem/1.25 var(--font-family-heading)}
+.dwp-card-head p{margin:0;color:#6b7066;font-size:var(--font-size-caption);line-height:1.6}
+.dwp-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+
+/* Notifications list */
+.dn-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.dn-item{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:start;padding:16px 18px;border:1px solid #e6ebe0;border-radius:16px;background:#fff;box-shadow:0 4px 16px rgba(35,37,29,.035)}
+.dn-item.is-unread{border-color:#d5e1c8;background:linear-gradient(180deg,#fbfdf8,#fff)}
+.dn-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:#f2f6ec;color:#628042;border:1px solid #e1ead6}
+.dn-icon.dn-type-appointments{background:#eef4f9;color:#4f6986;border-color:#d8e3ee}
+.dn-icon.dn-type-profile{background:#f3f1fa;color:#665889;border-color:#e2dcf0}
+.dn-icon.dn-type-system{background:#f3f5f1;color:#66705e;border-color:#e1e6dc}
+.dn-body{min-width:0}
+.dn-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.dn-type{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;background:#f2f5ee;color:#5a684d;font-size:10px;font-weight:var(--font-weight-semibold);letter-spacing:.04em;text-transform:uppercase}
+.dn-time{color:#8a8f85;font-size:11px;line-height:1.35;text-align:right}
+.dn-body h2{margin:0;color:#2f332c;font:var(--font-weight-semibold) 14px/1.35 var(--font-family-body);overflow-wrap:anywhere}
+.dn-body p{margin:6px 0 0;color:#636962;font-size:var(--font-size-caption);line-height:1.6;overflow-wrap:anywhere}
+.dn-ref{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 10px;border-radius:10px;background:#f7f9f5;border:1px solid #e8ede2;color:#56604f}
+.dn-ref span{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#6b7463}
+.dn-actions{display:flex;align-items:flex-start}
+.dn-read-btn{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border:1px solid #d3dec7;border-radius:10px;background:#fff;color:#56723c;font:var(--font-weight-semibold) 12px var(--font-family-body);cursor:pointer;white-space:nowrap}
+.dn-read-btn:hover:not(:disabled){background:#f6faf1}
+.dn-read-btn:disabled{opacity:.6;cursor:not-allowed}
+.dn-read-state{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border-radius:999px;background:#f4f6f1;color:#7b8176;font-size:11px;font-weight:var(--font-weight-medium)}
+
+@media (max-width:760px){
+  .dwp-hero{flex-direction:column;padding:18px;border-radius:16px}
+  .dwp-hero-actions{width:100%;justify-content:flex-start}
+  .dwp-filters{overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+  .dwp-filter{flex:0 0 auto}
+  .dn-item{grid-template-columns:40px minmax(0,1fr);padding:14px}
+  .dn-actions{grid-column:1/-1}
+  .dn-read-btn{width:100%;justify-content:center}
+  .dn-top{flex-direction:column;align-items:flex-start;gap:6px}
+  .dn-time{text-align:left}
+}
+@media (max-width:480px){
+  .dwp-stat-chip{min-width:0;flex:1}
+  .dwp-hero-actions .dwp-btn-secondary{flex:1}
+}

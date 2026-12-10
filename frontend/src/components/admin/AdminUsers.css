@@ -1,0 +1,329 @@
+/* Admin Patients page — patient account management */
+.patient-profile-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  border: 1px solid #e5ebe0;
+  border-radius: 13px;
+  background: #fff;
+  cursor: pointer;
+  transition: background .18s, border-color .18s, box-shadow .18s;
+  min-width: 0;
+}
+
+.patient-profile-row:hover {
+  border-color: #c8cfc4;
+  background: #f6faf1;
+}
+
+.patient-profile-row:focus-visible {
+  outline: 2px solid #9ab77a;
+  outline-offset: 2px;
+}
+
+.patient-profile-row .patient-profile-label {
+  color: #30332c;
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-label);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.patient-profile-row .doctor-profile-label {
+  color: #6f746a;
+  font-size: var(--font-size-caption);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.patient-profile-row .patient-profile-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #f1f4ec;
+  color: #5f6875;
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.patient-profile-badge.status-active {
+  background: #eff5e7;
+  color: #5f7e3f;
+}
+
+.patient-profile-badge.status-inactive {
+  background: #eef1f4;
+  color: #5f6875;
+}
+
+.patient-profile-badge.status-suspended {
+  background: #fff1e6;
+  color: #a4612f;
+}
+
+.patient-profile-badge.status-pending {
+  background: #eef3f8;
+  color: #587694;
+}
+
+.patient-profile-badge.status-deleted {
+  background: #fdf4f3;
+  color: #974945;
+}
+
+.patient-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  min-width: 0;
+}
+
+.patient-profile-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.patient-profile-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid #e5ebe0;
+  border-radius: 16px;
+  background: #fff;
+  min-width: 0;
+}
+
+.patient-profile-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.patient-profile-avatar {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border-radius: 50%;
+  background: #f1f4ec;
+  color: #5f7d3d;
+  display: grid;
+  place-items: center;
+  font-weight: var(--font-weight-bold);
+  font-size: 20px;
+}
+
+.patient-profile-head-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.patient-profile-name {
+  display: block;
+  color: #30332c;
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-label);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.patient-profile-email {
+  display: block;
+  color: #6f746a;
+  font-size: var(--font-size-caption);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.patient-profile-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.patient-profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.patient-profile-field label {
+  color: #7a8075;
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.patient-profile-value {
+  color: #31352e;
+  font-size: var(--font-size-body-small);
+  line-height: 1.55;
+}
+
+.patient-profile-search {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 13px;
+  border: 1px solid #dde3d8;
+  border-radius: 11px;
+  background: #fff;
+  color: #30332c;
+  font: var(--font-weight-regular) var(--font-size-label) var(--font-family-body);
+  box-sizing: border-box;
+}
+
+.patient-profile-search:focus {
+  outline: 0;
+  border-color: #9ab77a;
+  box-shadow: 0 0 0 3px rgba(154,183,122,.18);
+}
+
+.patient-profile-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 15px;
+  border: 1px solid #e7ece2;
+  border-radius: 14px;
+  background: #fff;
+  font-size: var(--font-size-caption);
+  line-height: 1.55;
+}
+
+.patient-profile-alert p {
+  margin: 0;
+}
+
+.patient-profile-alert.is-error {
+  border-color: #ecd2ce;
+  background: #fdf4f3;
+  color: #974945;
+}
+
+.patient-profile-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
+  color: #6f746a;
+  font-size: var(--font-size-body-small);
+  line-height: 1.6;
+}
+
+.patient-profile-empty span {
+  display: block;
+  font-weight: var(--font-weight-semibold);
+  margin-bottom: 6px;
+  color: #30332c;
+}
+
+.patient-profile-empty-text {
+  color: #858980;
+}
+
+.patient-profile-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #eff0ec;
+}
+
+.patient-profile-pagination-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.patient-profile-pagination-btn {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid #dfe2d9;
+  border-radius: 10px;
+  background: #fff;
+  color: #54584f;
+  font: var(--font-weight-semibold) var(--font-size-caption) var(--font-family-body);
+  cursor: pointer;
+}
+
+.patient-profile-pagination-btn:hover:not(:disabled) {
+  background: #f6faf1;
+  border-color: #bfceb0;
+}
+
+.patient-profile-pagination-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.patient-profile-section {
+  margin-top: 24px;
+}
+
+.patient-profile-wrapper {
+  display: grid;
+  grid-template-columns: minmax(300px, 480px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.patient-profile-appointments {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.patient-profile-appointment {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #e5ebe0;
+  border-radius: 11px;
+  background: #fff;
+}
+
+.patient-profile-empty-text {
+  color: #858980;
+  font-size: var(--font-size-caption);
+}
+
+@media (max-width: 1024px) {
+  .patient-profile-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .patient-profile-fields {
+    grid-template-columns: 1fr;
+  }
+  .patient-profile-wrapper {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .patient-profile-grid {
+    grid-template-columns: 1fr;
+  }
+  .patient-profile-row {
+    padding: 12px 14px;
+  }
+}

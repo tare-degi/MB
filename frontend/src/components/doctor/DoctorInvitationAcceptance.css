@@ -1,0 +1,6 @@
+.doctor-invitation-acceptance-page .doctor-invitation-identity{display:flex;flex-direction:column;gap:5px;margin:18px 0;padding:13px 14px;border:1px solid #e4ead9;border-radius:10px;background:#f7f9f3;color:#4e5942}
+.doctor-invitation-acceptance-page .doctor-invitation-identity strong{font-size:var(--font-size-label);font-weight:var(--font-weight-semibold)}
+.doctor-invitation-acceptance-page .doctor-invitation-identity span,.doctor-invitation-acceptance-page .doctor-invitation-identity small{font-size:var(--font-size-caption);color:#72766c}
+.doctor-invitation-acceptance-page .auth-submit-error,.doctor-invitation-acceptance-page .auth-submit-notice{margin:16px 0}
+.doctor-invitation-acceptance-page .auth-verification-success{margin-top:22px}
+.doctor-invitation-acceptance-page .auth-verification-success p{line-height:1.65}

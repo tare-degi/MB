@@ -5,3 +5,5 @@ dist/
 !.env.example
 .vscode/
 .DS_Store
+backend/storage/doctor-photos/*
+!backend/storage/doctor-photos/.gitkeep

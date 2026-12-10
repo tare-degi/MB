@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import SelectDropdown from '../common/SelectDropdown.jsx'
+import { LogoutButton } from '../common/LogoutButton.jsx'
 import { Icon } from '../patient/PatientDashboard.jsx'
-import { useAuth } from '../../context/AuthContext.jsx'
 import { loadDoctorAvailability, saveDoctorAvailability } from './doctorDemoState.js'
 import { demoDoctor } from '../../data/doctorSubmissions.js'
 import { daysFromToday, loadAppointmentsForDoctor } from '../../data/appointments.js'
@@ -49,13 +49,12 @@ export function DoctorSidebar({ activePage = 'dashboard' }) {
 }
 
 export function DoctorHeader({ unreadCount = 0 }) {
-  const { logout } = useAuth()
   return <header className="patient-dashboard-topbar doctor-dashboard-topbar">
     <a href="/" className="patient-brand" aria-label="Carepoint home"><span>+</span>Carepoint</a>
     <div className="patient-topbar-actions">
       <a href="/doctor/dashboard#doctor-notifications" className="patient-notification-button" aria-label={`Notifications, ${unreadCount} unread`}><Icon name="bell" />{unreadCount > 0 && <i />}</a>
       <a href="/doctor/profile" className="patient-avatar-link" aria-label="Dr. Sarah Ahmed, Cardiologist profile"><span className="patient-avatar doctor-avatar">SA</span><span className="patient-avatar-name"><b>Dr. Sarah Ahmed</b><small>Cardiologist</small></span><span className="patient-avatar-chevron"><Icon name="chevronDown" size={16} /></span></a>
-      <button className="nav-logout" onClick={logout} type="button">Logout</button>
+      <LogoutButton />
     </div>
   </header>
 }

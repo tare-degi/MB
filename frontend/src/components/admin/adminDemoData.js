@@ -155,6 +155,20 @@ export const adminSections = [
       'View administrator account information',
     ],
   },
+  {
+    key: 'doctor-invitations',
+    label: 'Invite Doctors',
+    route: '/admin/doctor-invitations',
+    icon: 'plus',
+    status: 'ready',
+    badge: 'INVITE',
+    title: 'Invite Doctors',
+    description: 'Send secure, expiring invitations to doctors who can join Carepoint. Invited doctors create their own accounts through the invitation link.',
+    capabilities: [
+      'Send doctor invitations by email',
+      'Review invitation status and expiry',
+    ],
+  },
 ]
 
 // Medical specialties — mirrors the list in blueprint section 13.
@@ -282,7 +296,7 @@ export const adminCharts = {
 
 // Derive the dashboard summary numbers. Doctor counts come from the real
 // directory doctor records; the rest come from the demo lists above.
-export function buildAdminStats(doctors = []) {
+export function buildAdminStats(doctors = [], totalSpecialties = adminSpecialties.length) {
   const activeDoctors = doctors.filter(doctor => doctor.status === 'AVAILABLE').length
   const unavailableDoctors = doctors.filter(doctor => doctor.status === 'UNAVAILABLE' || doctor.status === 'INACTIVE').length
   const onLeaveDoctors = doctors.filter(doctor => doctor.status === 'ON_LEAVE').length
@@ -296,7 +310,7 @@ export function buildAdminStats(doctors = []) {
     totalAppointments: adminAppointments.length,
     completedAppointments: adminAppointments.filter(appointment => appointment.status === 'COMPLETED').length,
     cancelledAppointments: adminAppointments.filter(appointment => appointment.status === 'CANCELLED').length,
-    totalSpecialties: adminSpecialties.length,
+    totalSpecialties,
   }
 }
 

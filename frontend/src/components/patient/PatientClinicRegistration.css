@@ -1,0 +1,228 @@
+.patient-pcr-main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.patient-pcr-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.patient-pcr-heading h1 {
+  margin: 4px 0 6px;
+}
+
+.patient-pcr-heading p {
+  margin: 0;
+  color: #5c687a;
+}
+
+.patient-pcr-panel {
+  background: #ffffff;
+  border: 1px solid #e4eaf1;
+  border-radius: 16px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.patient-pcr-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.patient-pcr-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.patient-pcr-badge.pending {
+  background: #f2f4f7;
+  color: #475467;
+}
+
+.patient-pcr-badge.under-review {
+  background: #eff8ff;
+  color: #175cd3;
+}
+
+.patient-pcr-badge.approved {
+  background: #ecfdf3;
+  color: #027a48;
+}
+
+.patient-pcr-badge.rejected {
+  background: #fef3f2;
+  color: #b42318;
+}
+
+.patient-pcr-alert {
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 0.92rem;
+}
+
+.patient-pcr-alert.error {
+  background: #fef3f2;
+  border: 1px solid #fecdca;
+  color: #b42318;
+}
+
+.patient-pcr-alert.success {
+  background: #ecfdf3;
+  border: 1px solid #abefc6;
+  color: #027a48;
+}
+
+.patient-pcr-alert.info {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #334155;
+}
+
+.patient-pcr-upload-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+
+.patient-pcr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #344054;
+}
+
+.patient-pcr-field select,
+.patient-pcr-field input[type="file"] {
+  padding: 9px 10px;
+  border: 1px solid #d0d5dd;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  background: #fff;
+}
+
+.patient-pcr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  background: #0f766e;
+  color: #ffffff;
+}
+
+.patient-pcr-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.patient-pcr-btn.secondary {
+  background: #f2f4f7;
+  color: #344054;
+}
+
+.patient-pcr-doc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.patient-pcr-doc-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #e4eaf1;
+  border-radius: 12px;
+  flex-wrap: wrap;
+}
+
+.patient-pcr-doc-select {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.patient-pcr-doc-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.patient-pcr-doc-meta small {
+  color: #667085;
+}
+
+.patient-pcr-doc-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.patient-pcr-link {
+  color: #0f766e;
+  font-weight: 600;
+  font-size: 0.88rem;
+  text-decoration: none;
+}
+
+.patient-pcr-link:hover {
+  text-decoration: underline;
+}
+
+.patient-pcr-banner {
+  background: #ffffff;
+  border: 1px solid #e4eaf1;
+  border-radius: 14px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.patient-pcr-banner.rejected {
+  border-color: #fecdca;
+  background: #fffbfa;
+}
+
+.patient-pcr-banner.approved {
+  border-color: #abefc6;
+  background: #f6fef9;
+}
+
+.patient-pcr-banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.patient-pcr-banner-copy p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #475467;
+}

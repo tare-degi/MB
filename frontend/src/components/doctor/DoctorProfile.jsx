@@ -1,221 +1,638 @@
-import { useRef, useState } from 'react'
-import SelectDropdown from '../common/SelectDropdown.jsx'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { removeDoctorProfilePhoto, updateDoctorOrdinaryProfile, uploadDoctorProfilePhoto } from '../../api/doctorProfile.js'
+import { ApiRequestError } from '../../api/client.js'
 import { Icon } from '../patient/PatientDashboard.jsx'
-import { DoctorHeader, DoctorSidebar } from './DoctorDashboard.jsx'
-import { loadDoctorAvailability } from './doctorDemoState.js'
-import './DoctorProfile.css'
+import { approvalStatusPresentation, directoryStatusLabel } from './doctorWorkspaceModel.js'
+import { optimizeProfilePhoto } from '../../utils/imageOptimization.js'
+import './DoctorProfilePage.css'
 
-const profileStorageKey = 'carepoint-demo-doctor-profile'
-const specialties = ['Cardiology', 'Dermatology', 'Pediatrics', 'Neurology', 'Dentistry', 'General Medicine', 'Orthopedics', 'Psychiatry', 'Gynecology', 'Ophthalmology', 'ENT']
-const initialProfile = {
-  fullName: 'Dr. Sarah Ahmed',
-  email: 'sarah.ahmed@example.com',
-  phone: '+251 911 234 567',
-  specialty: 'Cardiology',
-  license: 'DEMO-ET-04721',
-  experienceYears: '8',
-  consultationFee: '850',
-  location: 'Wolayita Sodo, Ethiopia',
-  biography: 'A demo cardiologist profile focused on clear communication, preventive care, and supporting patients through every step of their heart-health journey.',
-  educationDegree: 'Doctor of Medicine (demo)',
-  educationInstitution: 'Sample Medical University',
-  educationYear: '2014',
-  experienceTitle: 'Cardiology Consultant (demo)',
-  experienceOrganization: 'Community Health Practice',
-  experiencePeriod: '2018 – Present',
-  photo: '',
+const PHOTO_MAX_BYTES = 5 * 1024 * 1024
+const PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
+
+function initials(name = '') {
+  return name.trim().split(/\s+/).filter(Boolean).slice(0, 2)
+    .map(part => part[0].toUpperCase()).join('') || 'DR'
 }
 
-function loadProfile() {
-  try {
-    const saved = window.sessionStorage.getItem(profileStorageKey)
-    return saved ? { ...initialProfile, ...JSON.parse(saved) } : initialProfile
-  } catch {
-    return initialProfile
+function isFilled(value) {
+  return !(value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0))
+}
+
+function hasText(value) {
+  return typeof value === 'string' ? value.trim() !== '' : isFilled(value)
+}
+
+function ProfileField({ label, value, wide = false }) {
+  if (!isFilled(value)) return null
+  return <div className={`doctor-profile-page-field${wide ? ' doctor-profile-page-field-wide' : ''}`}>
+    <dt>{label}</dt>
+    <dd>{Array.isArray(value) ? value.join(', ') : value}</dd>
+  </div>
+}
+
+// Only ordinary presentation fields are editable here. Qualifications-owned
+// fields (title, years of experience, qualifications, education, specialties)
+// are managed through the separate Qualifications workflow.
+function draftFromData(data) {
+  return {
+    bio: data.profile.bio ?? '',
+    consultationFee: data.profile.consultationFee ?? '',
+    practiceLocation: data.profile.practiceLocation ?? '',
+    clinicName: data.profile.clinicName ?? '',
+    languagesText: Array.isArray(data.profile.languages) ? data.profile.languages.join(', ') : '',
   }
 }
 
-function VisibilityIcon({ visible }) {
-  return <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {visible ? <><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8" /><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5.2 0 8.8 4.2 10 7-.4 1-1.3 2.2-2.5 3.3M6.2 6.2C3.9 7.7 2.5 10 2 12c1.2 2.8 4.8 7 10 7 1.1 0 2.1-.2 3-.6" /></> : <><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></>}
-  </svg>
+function validateDraft(draft) {
+  const errors = {}
+  if (!draft.bio || !draft.bio.trim()) errors.bio = 'Enter a professional biography.'
+  else if (draft.bio.trim().length > 4000) errors.bio = 'Biography is too long.'
+  if (draft.consultationFee !== '' && !/^\d{1,7}(?:\.\d{1,2})?$/.test(draft.consultationFee)) {
+    errors.consultationFee = 'Enter a valid consultation fee.'
+  }
+  if (!draft.practiceLocation || !draft.practiceLocation.trim()) errors.practiceLocation = 'Enter a practice location.'
+  else if (draft.practiceLocation.trim().length > 200) errors.practiceLocation = 'Practice location is too long.'
+  if (draft.clinicName !== '' && draft.clinicName.trim().length > 200) errors.clinicName = 'Clinic name is too long.'
+
+  const languages = draft.languagesText
+    .split(',')
+    .map(language => language.trim())
+    .filter(Boolean)
+  const seenLanguages = new Set()
+  const uniqueLanguages = []
+  for (const language of languages) {
+    const key = language.toLowerCase()
+    if (seenLanguages.has(key)) continue
+    seenLanguages.add(key)
+    uniqueLanguages.push(language)
+  }
+  if (uniqueLanguages.length > 20) errors.languagesText = 'Provide no more than 20 languages.'
+  return { errors, languages: uniqueLanguages }
 }
 
-function ProfileField({ id, label, value, onChange, editing, error, type = 'text', multiline = false, readOnlyValue }) {
-  return <div className="doctor-profile-field">
-    <label htmlFor={id}>{label}</label>
-    {editing ? multiline ? <textarea id={id} value={value} onChange={onChange} rows="4" aria-invalid={Boolean(error)} /> : <input id={id} type={type} value={value} onChange={onChange} aria-invalid={Boolean(error)} /> : <p className="doctor-profile-value">{readOnlyValue ?? value ?? 'Not provided'}</p>}
-    {error && <span className="doctor-profile-error" role="alert">{error}</span>}
-  </div>
-}
-
-function PasswordField({ id, label, value, onChange, visible, onToggle, error, autoComplete }) {
-  return <div className="doctor-profile-field">
-    <label htmlFor={id}>{label}</label>
-    <div className="doctor-profile-password-input"><input id={id} type={visible ? 'text' : 'password'} autoComplete={autoComplete} value={value} onChange={onChange} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} /><button type="button" className="doctor-profile-visibility" onClick={onToggle} aria-label={`${visible ? 'Hide' : 'Show'} ${label}`} aria-pressed={visible}><VisibilityIcon visible={visible} /></button></div>
-    {error && <span className="doctor-profile-error" id={`${id}-error`} role="alert">{error}</span>}
-  </div>
-}
-
-function ProfileSection({ eyebrow, title, description, children, className = '' }) {
-  return <section className={`doctor-profile-panel ${className}`}><div className="doctor-profile-section-heading"><div><span className="patient-overline">{eyebrow}</span><h2>{title}</h2>{description && <p>{description}</p>}</div></div>{children}</section>
-}
-
-export default function DoctorProfile() {
-  const [profile, setProfile] = useState(loadProfile)
-  const [draft, setDraft] = useState(profile)
-  const [editing, setEditing] = useState(false)
-  const [availability] = useState(loadDoctorAvailability)
-  const [errors, setErrors] = useState({})
-  const [profileNotice, setProfileNotice] = useState('')
-  const [photoError, setPhotoError] = useState('')
-  const photoInput = useRef(null)
-  const [password, setPassword] = useState({ current: '', next: '', confirm: '' })
-  const [passwordVisibility, setPasswordVisibility] = useState({ current: false, next: false, confirm: false })
-  const [passwordErrors, setPasswordErrors] = useState({})
-  const [passwordNotice, setPasswordNotice] = useState('')
-
-  const updateDraft = key => event => setDraft(current => ({ ...current, [key]: event.target.value }))
-  const updatePassword = key => event => setPassword(current => ({ ...current, [key]: event.target.value }))
-  const startEditing = () => { setDraft(profile); setErrors({}); setPhotoError(''); setProfileNotice(''); setEditing(true) }
-  const cancelEditing = () => { setDraft(profile); setErrors({}); setPhotoError(''); setProfileNotice(''); setEditing(false) }
-
-  const saveProfile = event => {
-    event.preventDefault()
-    const nextErrors = {}
-    if (!draft.fullName.trim()) nextErrors.fullName = 'Enter your full name.'
-    if (!draft.email.trim()) nextErrors.email = 'Enter your email address.'
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email.trim())) nextErrors.email = 'Enter a valid email address.'
-    if (!draft.phone.trim()) nextErrors.phone = 'Enter your phone number.'
-    if (!specialties.includes(draft.specialty)) nextErrors.specialty = 'Choose a valid specialty.'
-    if (!draft.license.trim()) nextErrors.license = 'Enter your medical license number.'
-    if (draft.experienceYears === '' || !Number.isFinite(Number(draft.experienceYears)) || Number(draft.experienceYears) < 0) nextErrors.experienceYears = 'Enter a valid number of years.'
-    if (draft.consultationFee === '' || !Number.isFinite(Number(draft.consultationFee)) || Number(draft.consultationFee) < 0) nextErrors.consultationFee = 'Enter a valid consultation fee.'
-    if (!draft.location.trim()) nextErrors.location = 'Enter your work location.'
-    if (!draft.biography.trim()) nextErrors.biography = 'Add a short professional biography.'
-    if (!draft.educationDegree.trim()) nextErrors.educationDegree = 'Enter your degree.'
-    if (!draft.educationInstitution.trim()) nextErrors.educationInstitution = 'Enter your institution.'
-    if (!/^\d{4}$/.test(draft.educationYear) || Number(draft.educationYear) > new Date().getFullYear()) nextErrors.educationYear = 'Enter a valid graduation year.'
-    if (!draft.experienceTitle.trim()) nextErrors.experienceTitle = 'Enter your role.'
-    if (!draft.experienceOrganization.trim()) nextErrors.experienceOrganization = 'Enter an organization.'
-    if (!draft.experiencePeriod.trim()) nextErrors.experiencePeriod = 'Enter an experience period.'
-    setErrors(nextErrors)
-    if (Object.keys(nextErrors).length) return
-
-    const updated = { ...draft, fullName: draft.fullName.trim(), email: draft.email.trim(), phone: draft.phone.trim(), license: draft.license.trim(), location: draft.location.trim(), biography: draft.biography.trim() }
-    setProfile(updated)
-    setDraft(updated)
-    try {
-      window.sessionStorage.setItem(profileStorageKey, JSON.stringify(updated))
-      setProfileNotice('Profile updated for this demo session. Changes are not stored by a backend.')
-    } catch {
-      setProfileNotice('Profile updated in page state. Browser session storage is unavailable.')
+function describeSaveError(error) {
+  if (error instanceof ApiRequestError) {
+    if (error.status === 409) {
+      return 'Your profile has been approved by an administrator and can no longer be edited here.'
     }
-    setEditing(false)
+    if (error.status === 400 && typeof error.message === 'string' && error.message) {
+      return error.message
+    }
+    if (error.status === 429) {
+      return 'Too many save attempts. Please wait a moment and try again.'
+    }
+    if (error.status === 401 || error.status === 403) {
+      return 'Your session could not be authorized. Please sign in again and retry.'
+    }
+  }
+  return 'Carepoint could not save your profile. Please try again.'
+}
+
+function directoryDescription(approvalStatus, directoryStatus) {
+  if (approvalStatus !== 'approved') {
+    return approvalStatus === 'rejected'
+      ? 'Your profile stays hidden from patients until you correct the feedback and it is approved.'
+      : 'Your profile stays hidden from patients until an administrator approves it.'
+  }
+  if (directoryStatus === 'available') {
+    return 'Your profile appears in the Carepoint directory and patients can request appointments.'
+  }
+  if (directoryStatus === 'on_leave') {
+    return 'Your profile stays visible, but patients cannot request appointments while you are on leave.'
+  }
+  return 'Your profile stays visible, but patients cannot currently request appointments.'
+}
+
+function ApprovalFeedback({ text }) {
+  // Render Administrator feedback as escaped text and keep the line breaks the
+  // reviewer typed. React escapes each line, so the note can never inject HTML.
+  return text.split(/\r\n|\r|\n/).map((line, index) => (
+    <span key={index}>
+      {index > 0 && <br />}
+      {line}
+    </span>
+  ))
+}
+
+export default function DoctorProfile({ data, onSave }) {
+  const status = approvalStatusPresentation(data.profile.approvalStatus)
+  const primarySpecialty = data.specialties.find(specialty => specialty.isPrimary)
+  const approvalNotes = typeof data.profile.approvalNotes === 'string' ? data.profile.approvalNotes : ''
+  const hasApprovalFeedback = approvalNotes.trim() !== ''
+  const languages = Array.isArray(data.profile.languages) ? data.profile.languages.filter(Boolean) : []
+  const yearsOfExperience = data.profile.yearsOfExperience
+  const directoryTone = {
+    available: 'is-available',
+    unavailable: 'is-unavailable',
+    on_leave: 'is-on-leave',
+  }[data.profile.directoryStatus] ?? ''
+
+  const [isEditing, setIsEditing] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [submitError, setSubmitError] = useState(null)
+  const [saveNotice, setSaveNotice] = useState(null)
+  const [fieldErrors, setFieldErrors] = useState({})
+  const [photoUrl, setPhotoUrl] = useState(data.profile.photoUrl ?? null)
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState(null)
+  const [photoError, setPhotoError] = useState(null)
+  const [photoNotice, setPhotoNotice] = useState(null)
+  const [photoUploading, setPhotoUploading] = useState(false)
+  const [photoRemoving, setPhotoRemoving] = useState(false)
+  const [photoBroken, setPhotoBroken] = useState(false)
+  const [confirmRemovePhoto, setConfirmRemovePhoto] = useState(false)
+  const photoInputRef = useRef(null)
+  const photoPreviewRef = useRef(null)
+
+  const [draft, setDraft] = useState(() => draftFromData(data))
+  const [syncedData, setSyncedData] = useState(data)
+  if (syncedData !== data) {
+    setSyncedData(data)
+    setDraft(draftFromData(data))
+    setFieldErrors({})
+    setSubmitError(null)
+    setPhotoUrl(data.profile.photoUrl ?? null)
+    setPhotoBroken(false)
   }
 
-  const selectPhoto = event => {
+  useEffect(() => () => {
+    if (photoPreviewRef.current) URL.revokeObjectURL(photoPreviewRef.current)
+  }, [])
+
+  function resetFromBackend() {
+    setDraft(draftFromData(data))
+    setFieldErrors({})
+    setSubmitError(null)
+    setSaveNotice(null)
+  }
+
+  function startEditing() {
+    resetFromBackend()
+    setIsEditing(true)
+  }
+
+  function handleCancel() {
+    resetFromBackend()
+    setIsEditing(false)
+  }
+
+  function updateField(field, value) {
+    setDraft(current => ({ ...current, [field]: value }))
+    setFieldErrors(current => {
+      const next = { ...current }
+      delete next[field]
+      return next
+    })
+    setSubmitError(null)
+    setSaveNotice(null)
+  }
+
+  function describePhotoError(error) {
+    if (error instanceof ApiRequestError) {
+      if (error.status === 413) return 'The selected image is too large. The maximum upload size is 5 MB.'
+      if (error.status === 429) return 'Too many photo changes. Please wait a moment and try again.'
+      if (error.status === 401 || error.status === 403) return 'Your session could not be authorized. Please sign in again and retry.'
+      if (typeof error.message === 'string' && error.message) return error.message
+    }
+    return 'Carepoint could not update your profile photo. Please try again.'
+  }
+
+  function clearPhotoPreview() {
+    if (photoPreviewRef.current) {
+      URL.revokeObjectURL(photoPreviewRef.current)
+      photoPreviewRef.current = null
+    }
+    setPhotoPreviewUrl(null)
+  }
+
+  function pickPhoto() {
+    photoInputRef.current?.click()
+  }
+
+  async function handlePhotoSelection(event) {
     const file = event.target.files?.[0]
-    if (!file) return
-    if (!file.type.startsWith('image/')) { setPhotoError('Choose an image file.'); event.target.value = ''; return }
-    if (file.size > 2 * 1024 * 1024) { setPhotoError('Choose an image smaller than 2 MB.'); event.target.value = ''; return }
-    const reader = new FileReader()
-    reader.onload = () => { setDraft(current => ({ ...current, photo: String(reader.result || '') })); setPhotoError('') }
-    reader.onerror = () => setPhotoError('This image could not be previewed. Try another file.')
-    reader.readAsDataURL(file)
     event.target.value = ''
+    if (!file) return
+    if (!PHOTO_TYPES.has(file.type) && !/\.(jpe?g|png|webp)$/i.test(file.name)) {
+      setPhotoError('Choose a JPG, JPEG, PNG, or WebP image.')
+      setPhotoNotice(null)
+      return
+    }
+    if (file.size > PHOTO_MAX_BYTES) {
+      setPhotoError('The selected image is too large. The maximum upload size is 5 MB.')
+      setPhotoNotice(null)
+      return
+    }
+
+    setPhotoError(null)
+    setPhotoNotice(null)
+    setConfirmRemovePhoto(false)
+    setPhotoUploading(true)
+    clearPhotoPreview()
+    const preview = URL.createObjectURL(file)
+    photoPreviewRef.current = preview
+    setPhotoPreviewUrl(preview)
+    setPhotoBroken(false)
+
+    try {
+      const uploadFile = await optimizeProfilePhoto(file)
+      const result = await uploadDoctorProfilePhoto(uploadFile)
+      setPhotoUrl(result?.photoUrl ?? null)
+      setPhotoNotice('Your profile photo has been updated.')
+      if (onSave) onSave()
+    } catch (error) {
+      setPhotoError(describePhotoError(error))
+    } finally {
+      clearPhotoPreview()
+      setPhotoUploading(false)
+    }
   }
 
-  const changePassword = event => {
+  async function handleRemovePhoto() {
+    if (photoRemoving || photoUploading) return
+    if (!confirmRemovePhoto) {
+      setConfirmRemovePhoto(true)
+      setPhotoError(null)
+      setPhotoNotice(null)
+      return
+    }
+    setConfirmRemovePhoto(false)
+    setPhotoRemoving(true)
+    setPhotoError(null)
+    setPhotoNotice(null)
+    try {
+      await removeDoctorProfilePhoto()
+      setPhotoUrl(null)
+      setPhotoBroken(false)
+      setPhotoNotice('Your profile photo has been removed.')
+      if (onSave) onSave()
+    } catch (error) {
+      setPhotoError(describePhotoError(error))
+    } finally {
+      setPhotoRemoving(false)
+    }
+  }
+
+  const displayedPhotoUrl = photoPreviewUrl || (!photoBroken ? photoUrl : null)
+  const hasSavedPhoto = Boolean(photoUrl)
+
+  const handleSave = useCallback(async (event) => {
     event.preventDefault()
-    const nextErrors = {}
-    if (!password.current) nextErrors.current = 'Enter your current password.'
-    if (!password.next) nextErrors.next = 'Enter a new password.'
-    else if (password.next.length < 8) nextErrors.next = 'Use at least 8 characters.'
-    if (!password.confirm) nextErrors.confirm = 'Confirm your new password.'
-    else if (password.confirm !== password.next) nextErrors.confirm = 'The passwords do not match.'
-    setPasswordErrors(nextErrors)
-    setPasswordNotice('')
-    if (Object.keys(nextErrors).length) return
-    setPassword({ current: '', next: '', confirm: '' })
-    setPasswordErrors({})
-    setPasswordNotice('The entries passed demo validation. Your real account password has not been changed; backend account services are required.')
-  }
+    if (saving) return
+    const validation = validateDraft(draft)
+    setFieldErrors(validation.errors)
+    setSubmitError(null)
+    setSaveNotice(null)
+    if (Object.keys(validation.errors).length) return
 
-  const activeProfile = editing ? draft : profile
-  const initials = activeProfile.fullName.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase()
-  const availabilityClass = availability.toLowerCase().replace(' ', '-')
-  return <div className="patient-dashboard doctor-dashboard doctor-profile-page">
-    <DoctorHeader unreadCount={0} />
-    <div className="patient-dashboard-shell">
-      <DoctorSidebar activePage="profile" />
-      <main className="patient-dashboard-main doctor-dashboard-main doctor-profile-main">
-        <a href="/doctor/dashboard" className="doctor-profile-back"><Icon name="arrow" size={15} />Back to Dashboard</a>
-        <section className="doctor-profile-hero" aria-label="Doctor profile">
-          <div className="doctor-profile-avatar">{activeProfile.photo ? <img src={activeProfile.photo} alt={`${activeProfile.fullName} profile`} /> : initials || 'D'}</div>
-          <div className="doctor-profile-hero-copy"><span className="patient-overline">PROFESSIONAL PROFILE</span><h1>{activeProfile.fullName}</h1><div className="doctor-profile-identity"><span>{activeProfile.specialty}</span><span className="doctor-profile-role">Doctor</span><span className={`doctor-availability-indicator ${availabilityClass}`}><i />{availability}</span></div></div>
-          {!editing ? <button type="button" className="patient-profile-edit" onClick={startEditing}><Icon name="person" size={17} />Edit Profile</button> : <div className="doctor-profile-photo-actions"><input ref={photoInput} type="file" accept="image/*" onChange={selectPhoto} hidden /><button type="button" className="patient-profile-cancel" onClick={() => photoInput.current?.click()}>Change Photo</button><button type="button" className="doctor-profile-remove-photo" onClick={() => { setDraft(current => ({ ...current, photo: '' })); setPhotoError('') }} disabled={!draft.photo}>Remove Photo</button></div>}
+    const payload = {
+      bio: draft.bio.trim(),
+      consultationFee: draft.consultationFee.trim() || null,
+      practiceLocation: draft.practiceLocation.trim(),
+      clinicName: draft.clinicName.trim() || null,
+      languages: validation.languages,
+    }
+
+    setSaving(true)
+    try {
+      await updateDoctorOrdinaryProfile(payload)
+      setSaveNotice('Your profile has been saved.')
+      setFieldErrors({})
+      setIsEditing(false)
+      if (onSave) onSave()
+    } catch (error) {
+      setSubmitError(describeSaveError(error))
+    } finally {
+      setSaving(false)
+    }
+  }, [draft, saving, onSave])
+
+  const readOnlyDetails = <>
+    <section className="doctor-profile-page-card" aria-labelledby="doctor-qualifications-heading">
+      <header className="doctor-profile-page-card-head">
+        <span className="doctor-profile-page-card-icon"><Icon name="check" size={18} /></span>
+        <div>
+          <span className="patient-overline">QUALIFICATIONS</span>
+          <h2 id="doctor-qualifications-heading">Professional qualifications</h2>
+          <p>Professional title, experience, qualifications, education, and specialties are managed through the Qualifications workflow.</p>
+        </div>
+      </header>
+      <dl className="doctor-profile-page-fields">
+        <ProfileField label="Professional title" value={data.profile.title} />
+        <ProfileField label="Years of experience" value={yearsOfExperience} />
+        <ProfileField label="Qualifications" value={data.profile.qualifications} wide />
+        <ProfileField label="Education history" value={data.profile.educationHistory} wide />
+      </dl>
+      <div className="doctor-profile-page-specialties-display" style={{ marginTop: 'var(--space-sm, 0.75rem)' }}>
+        {data.specialties.length
+          ? <ul className="doctor-profile-page-specialty-list">
+            {data.specialties.map(specialty => <li key={specialty.id} className={specialty.isPrimary ? 'is-primary' : undefined}>
+              {specialty.name}
+              {specialty.isPrimary && <span className="doctor-profile-page-primary-badge">Primary</span>}
+            </li>)}
+          </ul>
+          : <p className="doctor-profile-page-empty">No specialties are currently assigned to your profile.</p>}
+      </div>
+      <p style={{ marginTop: 'var(--space-sm, 0.75rem)' }}>
+        <a className="patient-primary-action doctor-profile-page-edit" href="/doctor/qualifications">Manage Qualifications</a>
+      </p>
+    </section>
+
+    <section className="doctor-profile-page-card" aria-labelledby="doctor-practice-heading">
+      <header className="doctor-profile-page-card-head">
+        <span className="doctor-profile-page-card-icon"><Icon name="pin" size={18} /></span>
+        <div>
+          <span className="patient-overline">PRACTICE</span>
+          <h2 id="doctor-practice-heading">Practice information</h2>
+          <p>Where you see patients and how your practice is listed.</p>
+        </div>
+      </header>
+      <dl className="doctor-profile-page-fields">
+        <ProfileField label="Biography" value={data.profile.bio} wide />
+        <ProfileField label="Consultation fee" value={data.profile.consultationFee} />
+        <ProfileField label="Clinic" value={data.profile.clinicName} />
+        <ProfileField label="Practice location" value={data.profile.practiceLocation} wide />
+      </dl>
+    </section>
+
+    <section className="doctor-profile-page-card" aria-labelledby="doctor-languages-heading">
+      <header className="doctor-profile-page-card-head">
+        <span className="doctor-profile-page-card-icon"><Icon name="heart" size={18} /></span>
+        <div>
+          <span className="patient-overline">COMMUNICATION</span>
+          <h2 id="doctor-languages-heading">Languages</h2>
+          <p>The languages you use when caring for patients.</p>
+        </div>
+      </header>
+      {languages.length
+        ? <ul className="doctor-profile-page-chips">
+          {languages.map((language, index) => <li key={`${language}-${index}`}>{language}</li>)}
+        </ul>
+        : <p className="doctor-profile-page-empty">No languages have been added to your profile yet.</p>}
+    </section>
+  </>
+
+  const editForm = <form className="doctor-profile-page-form" onSubmit={handleSave} noValidate>
+    {submitError && <div className="doctor-profile-page-alert error" role="alert">
+      <span className="doctor-profile-page-alert-icon"><Icon name="close" size={16} /></span>
+      <p>{submitError}</p>
+    </div>}
+    {saveNotice && <div className="doctor-profile-page-alert success" role="status">
+      <span className="doctor-profile-page-alert-icon"><Icon name="check" size={16} /></span>
+      <p>{saveNotice}</p>
+    </div>}
+
+    <section className="doctor-profile-page-card" aria-labelledby="doctor-edit-ordinary-heading">
+      <header className="doctor-profile-page-card-head">
+        <span className="doctor-profile-page-card-icon"><Icon name="person" size={18} /></span>
+        <div>
+          <span className="patient-overline">PROFILE</span>
+          <h2 id="doctor-edit-ordinary-heading">Ordinary profile information</h2>
+          <p>Update your biography, practice details, and languages. Professional title, experience, qualifications, education, and specialties are managed in Qualifications.</p>
+        </div>
+      </header>
+      <div className="doctor-profile-page-fields">
+        <div className="doctor-profile-page-field doctor-profile-page-field-wide">
+          <label htmlFor="doctor-bio">Biography <span className="doctor-profile-page-required" aria-hidden="true">*</span></label>
+          <textarea
+            id="doctor-bio"
+            className="doctor-profile-page-textarea"
+            name="bio"
+            rows="5"
+            required
+            placeholder="Share your approach to care, areas of focus and what patients can expect."
+            value={draft.bio}
+            aria-invalid={fieldErrors.bio ? 'true' : undefined}
+            aria-describedby={fieldErrors.bio ? 'doctor-bio-error' : 'doctor-bio-hint'}
+            onChange={event => updateField('bio', event.target.value)}
+          />
+          <p id="doctor-bio-hint" className="doctor-profile-page-hint">This introduction appears on your public Carepoint profile.</p>
+          {fieldErrors.bio && <p id="doctor-bio-error" className="doctor-profile-page-error" role="alert">{fieldErrors.bio}</p>}
+        </div>
+        <div className="doctor-profile-page-field">
+          <label htmlFor="doctor-consultation-fee">Consultation fee</label>
+          <input
+            id="doctor-consultation-fee"
+            className="doctor-profile-page-input"
+            name="consultationFee"
+            type="text"
+            maxLength="10"
+            placeholder="e.g. 250"
+            value={draft.consultationFee}
+            aria-invalid={fieldErrors.consultationFee ? 'true' : undefined}
+            aria-describedby={fieldErrors.consultationFee ? 'doctor-consultation-fee-error' : undefined}
+            onChange={event => updateField('consultationFee', event.target.value)}
+          />
+          <p className="doctor-profile-page-hint">Optional. Leave blank if you prefer not to show a fee.</p>
+          {fieldErrors.consultationFee && <p id="doctor-consultation-fee-error" className="doctor-profile-page-error" role="alert">{fieldErrors.consultationFee}</p>}
+        </div>
+        <div className="doctor-profile-page-field">
+          <label htmlFor="doctor-clinic-name">Clinic name</label>
+          <input
+            id="doctor-clinic-name"
+            className="doctor-profile-page-input"
+            name="clinicName"
+            type="text"
+            maxLength="200"
+            placeholder="e.g. Riverside Medical Centre"
+            value={draft.clinicName}
+            aria-invalid={fieldErrors.clinicName ? 'true' : undefined}
+            aria-describedby={fieldErrors.clinicName ? 'doctor-clinic-name-error' : undefined}
+            onChange={event => updateField('clinicName', event.target.value)}
+          />
+          {fieldErrors.clinicName && <p id="doctor-clinic-name-error" className="doctor-profile-page-error" role="alert">{fieldErrors.clinicName}</p>}
+        </div>
+        <div className="doctor-profile-page-field doctor-profile-page-field-wide">
+          <label htmlFor="doctor-practice-location">Practice location <span className="doctor-profile-page-required" aria-hidden="true">*</span></label>
+          <input
+            id="doctor-practice-location"
+            className="doctor-profile-page-input"
+            name="practiceLocation"
+            type="text"
+            maxLength="200"
+            required
+            placeholder="e.g. Bole, Addis Ababa"
+            value={draft.practiceLocation}
+            aria-invalid={fieldErrors.practiceLocation ? 'true' : undefined}
+            aria-describedby={fieldErrors.practiceLocation ? 'doctor-practice-location-error' : undefined}
+            onChange={event => updateField('practiceLocation', event.target.value)}
+          />
+          {fieldErrors.practiceLocation && <p id="doctor-practice-location-error" className="doctor-profile-page-error" role="alert">{fieldErrors.practiceLocation}</p>}
+        </div>
+        <div className="doctor-profile-page-field doctor-profile-page-field-wide">
+          <label htmlFor="doctor-languages">Spoken languages</label>
+          <input
+            id="doctor-languages"
+            className="doctor-profile-page-input"
+            name="languagesText"
+            type="text"
+            placeholder="English, Amharic, French"
+            value={draft.languagesText}
+            aria-invalid={fieldErrors.languagesText ? 'true' : undefined}
+            aria-describedby={fieldErrors.languagesText ? 'doctor-languages-error' : 'doctor-languages-hint'}
+            onChange={event => updateField('languagesText', event.target.value)}
+          />
+          <p id="doctor-languages-hint" className="doctor-profile-page-hint">Comma-separated list (for example: English, Amharic, French).</p>
+          {fieldErrors.languagesText && <p id="doctor-languages-error" className="doctor-profile-page-error" role="alert">{fieldErrors.languagesText}</p>}
+        </div>
+      </div>
+    </section>
+
+    <p style={{ margin: '0 0 var(--space-md, 1rem)' }}>
+      <a href="/doctor/qualifications">Manage professional qualifications, education, and specialties</a>
+    </p>
+
+    <div className="doctor-profile-page-actions">
+      <p className="doctor-profile-page-actions-note">Only ordinary profile details are saved here. Approval status and qualifications are unchanged.</p>
+      <div className="doctor-profile-page-actions-buttons">
+        <button type="button" className="doctor-profile-page-cancel" onClick={handleCancel} disabled={saving}>Cancel</button>
+        <button type="submit" className="doctor-profile-page-save" disabled={saving}>
+          {saving ? <><span className="doctor-profile-page-button-spinner" aria-hidden="true" />Saving…</> : 'Save Changes'}
+        </button>
+      </div>
+    </div>
+  </form>
+
+  const checklist = [
+    { label: 'Biography', complete: hasText(isEditing ? draft.bio : data.profile.bio) },
+    { label: 'Practice details', complete: hasText(isEditing ? draft.practiceLocation : data.profile.practiceLocation) },
+    {
+      label: 'Languages',
+      complete: (isEditing ? draft.languagesText.split(',').map(l => l.trim()).filter(Boolean) : languages).length > 0,
+    },
+    { label: 'Qualifications managed separately', complete: hasText(data.profile.qualifications) && hasText(data.profile.educationHistory) },
+  ]
+
+  return <div className="doctor-profile-page">
+    <header className="doctor-profile-page-hero">
+      <div className="doctor-profile-page-photo">
+        <span className="doctor-profile-page-avatar" aria-hidden="true">
+          {displayedPhotoUrl
+            ? <img src={displayedPhotoUrl} alt={`${data.user.name} profile photo`} onError={() => { if (!photoPreviewUrl) setPhotoBroken(true) }} />
+            : initials(data.user.name)}
+        </span>
+        <div className="doctor-profile-page-photo-actions">
+          <input
+            ref={photoInputRef}
+            className="doctor-profile-page-photo-input"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+            onChange={handlePhotoSelection}
+            disabled={photoUploading || photoRemoving}
+            aria-label="Select profile photo"
+          />
+          <button type="button" className="doctor-profile-page-photo-button" onClick={pickPhoto} disabled={photoUploading || photoRemoving}>
+            {photoUploading ? <><span className="doctor-profile-page-button-spinner" aria-hidden="true" />Uploading…</> : (hasSavedPhoto ? 'Replace Photo' : 'Upload Photo')}
+          </button>
+          {hasSavedPhoto && <button type="button" className="doctor-profile-page-photo-remove" onClick={handleRemovePhoto} disabled={photoUploading || photoRemoving}>
+            {photoRemoving ? 'Removing…' : confirmRemovePhoto ? 'Confirm Remove' : 'Remove Photo'}
+          </button>}
+          {confirmRemovePhoto && <button type="button" className="doctor-profile-page-photo-cancel" onClick={() => setConfirmRemovePhoto(false)} disabled={photoUploading || photoRemoving}>Cancel</button>}
+        </div>
+        <p className="doctor-profile-page-photo-hint">JPG, JPEG, PNG, or WebP. Maximum 5 MB. The image is optimized for display before upload when supported.</p>
+        {photoError && <p className="doctor-profile-page-error" role="alert">{photoError}</p>}
+        {photoNotice && <p className="doctor-profile-page-photo-success" role="status">{photoNotice}</p>}
+      </div>
+      <div className="doctor-profile-page-hero-copy">
+        <span className="patient-overline">DOCTOR PROFILE</span>
+        <h1>Welcome, {data.user.name}</h1>
+        <p className="doctor-profile-page-hero-description">Manage your ordinary profile information. Professional qualifications, education, and specialties are managed separately.</p>
+        {(primarySpecialty || isFilled(yearsOfExperience)) && <div className="doctor-profile-page-hero-meta">
+          {primarySpecialty && <span><Icon name="doctors" size={14} />{primarySpecialty.name}</span>}
+          {isFilled(yearsOfExperience) && <span><Icon name="clock" size={14} />{yearsOfExperience} {Number(yearsOfExperience) === 1 ? 'year' : 'years'} of experience</span>}
+        </div>}
+      </div>
+      <div className="doctor-profile-page-hero-actions">
+        <span className={`doctor-workspace-status doctor-profile-page-status ${status.className}`} role="status">{status.label}</span>
+        {!isEditing ? <button type="button" className="patient-primary-action doctor-profile-page-edit" onClick={startEditing}>Edit Profile</button> : null}
+      </div>
+    </header>
+
+    {data.profile.approvalStatus === 'pending' && (
+      <div className="doctor-profile-page-notice pending" role="status">
+        <span className="doctor-profile-page-notice-icon"><Icon name="clock" size={17} /></span>
+        <p>Your professional profile is awaiting administrative approval. Ordinary profile changes do not change your approval status.</p>
+      </div>
+    )}
+    {data.profile.approvalStatus === 'rejected' && (
+      <div className="doctor-profile-page-notice rejected">
+        <span className="doctor-profile-page-notice-icon"><Icon name="close" size={17} /></span>
+        <div>
+          {hasApprovalFeedback ? (
+            <>
+              <p>Your professional profile was rejected by an administrator. Manage professional qualifications in the Qualifications workflow.</p>
+              <p><strong>Administrator feedback:</strong>{' '}<ApprovalFeedback text={approvalNotes} /></p>
+            </>
+          ) : (
+            <p>Your professional profile is marked as rejected. Manage professional qualifications in the Qualifications workflow.</p>
+          )}
+        </div>
+      </div>
+    )}
+
+    <div className="doctor-profile-page-layout">
+      <div className="doctor-profile-page-main">
+        {isEditing ? editForm : readOnlyDetails}
+      </div>
+
+      <aside className="doctor-profile-page-aside">
+        <section className="doctor-profile-page-card doctor-profile-page-account" aria-labelledby="doctor-account-heading">
+          <header className="doctor-profile-page-card-head">
+            <span className="doctor-profile-page-card-icon"><Icon name="person" size={18} /></span>
+            <div>
+              <span className="patient-overline">ACCOUNT</span>
+              <h2 id="doctor-account-heading">Account details</h2>
+            </div>
+          </header>
+          <dl className="doctor-profile-page-account-list">
+            <ProfileField label="Full name" value={data.user.name} />
+            <ProfileField label="Email address" value={data.user.email} />
+            <div className="doctor-profile-page-field">
+              <dt>Email verification</dt>
+              <dd>
+                <span className={`doctor-profile-page-verified${data.user.emailVerified ? 'is-verified' : ''}`}>
+                  <Icon name={data.user.emailVerified ? 'check' : 'close'} size={12} />
+                  {data.user.emailVerified ? 'Verified' : 'Not verified'}
+                </span>
+              </dd>
+            </div>
+          </dl>
         </section>
-        <p className="doctor-profile-demo-note">Sample profile information for demonstration only. Professional credentials and experience are not verified.</p>
-        {photoError && <p className="doctor-profile-error doctor-profile-photo-error" role="alert">{photoError}</p>}
-        <div className="doctor-profile-status-link"><span>Availability is managed in your schedule.</span><a href="/doctor/schedule">Manage Schedule <Icon name="arrow" size={14} /></a><a href="/doctor/qualifications">Qualification documents <Icon name="arrow" size={14} /></a></div>
-        {profileNotice && <p className="doctor-profile-notice" role="status">{profileNotice}</p>}
 
-        <form onSubmit={saveProfile} noValidate>
-          <ProfileSection eyebrow="YOUR PRACTICE" title="Professional Information" description="Keep your professional details current." className="doctor-profile-edit-panel">
-            <div className="doctor-profile-fields">
-              <ProfileField id="doctor-full-name" label="Full Name" value={activeProfile.fullName} onChange={updateDraft('fullName')} editing={editing} error={errors.fullName} />
-              <div className="doctor-profile-field">{editing ? <SelectDropdown label="Specialty" value={draft.specialty} options={specialties} onChange={value => setDraft(current => ({ ...current, specialty: value }))} error={errors.specialty} required searchable /> : <><span className="doctor-profile-label">Specialty</span><p className="doctor-profile-value">{profile.specialty}</p></>}</div>
-              <ProfileField id="doctor-license" label="Medical License Number" value={activeProfile.license} onChange={updateDraft('license')} editing={editing} error={errors.license} />
-              <ProfileField id="doctor-experience-years" label="Years of Experience" type="number" value={activeProfile.experienceYears} onChange={updateDraft('experienceYears')} editing={editing} error={errors.experienceYears} />
-              <ProfileField id="doctor-consultation-fee" label="Consultation Fee (ETB)" type="number" value={activeProfile.consultationFee} onChange={updateDraft('consultationFee')} editing={editing} error={errors.consultationFee} />
-              <ProfileField id="doctor-location" label="Clinic / Work Location" value={activeProfile.location} onChange={updateDraft('location')} editing={editing} error={errors.location} />
+        <section className="doctor-profile-page-card doctor-profile-page-directory" aria-labelledby="doctor-directory-heading">
+          <header className="doctor-profile-page-card-head">
+            <span className="doctor-profile-page-card-icon"><Icon name="pin" size={18} /></span>
+            <div>
+              <span className="patient-overline">DIRECTORY</span>
+              <h2 id="doctor-directory-heading">Directory visibility</h2>
             </div>
-          </ProfileSection>
+          </header>
+          <p className={`doctor-profile-page-directory-value ${directoryTone}`}>
+            <i aria-hidden="true" />
+            {directoryStatusLabel(data.profile.directoryStatus)}
+          </p>
+          <p className="doctor-profile-page-directory-copy">{directoryDescription(data.profile.approvalStatus, data.profile.directoryStatus)}</p>
+        </section>
 
-          <ProfileSection eyebrow="CONTACT DETAILS" title="Contact Information" description="These details are part of your demo profile.">
-            <div className="doctor-profile-fields doctor-profile-contact-fields">
-              <ProfileField id="doctor-email" label="Email Address" type="email" value={activeProfile.email} onChange={updateDraft('email')} editing={editing} error={errors.email} />
-              <ProfileField id="doctor-phone" label="Phone Number" type="tel" value={activeProfile.phone} onChange={updateDraft('phone')} editing={editing} error={errors.phone} />
+        <section className="doctor-profile-page-card doctor-profile-page-checklist-card" aria-labelledby="doctor-checklist-heading">
+          <header className="doctor-profile-page-card-head">
+            <span className="doctor-profile-page-card-icon"><Icon name="check" size={18} /></span>
+            <div>
+              <span className="patient-overline">PROGRESS</span>
+              <h2 id="doctor-checklist-heading">Profile checklist</h2>
             </div>
-          </ProfileSection>
-
-          <ProfileSection eyebrow="EDUCATION" title="Education">
-            <div className="doctor-profile-fields">
-              <ProfileField id="doctor-degree" label="Medical Degree" value={activeProfile.educationDegree} onChange={updateDraft('educationDegree')} editing={editing} error={errors.educationDegree} />
-              <ProfileField id="doctor-university" label="University" value={activeProfile.educationInstitution} onChange={updateDraft('educationInstitution')} editing={editing} error={errors.educationInstitution} />
-              <ProfileField id="doctor-graduation-year" label="Graduation Year" type="number" value={activeProfile.educationYear} onChange={updateDraft('educationYear')} editing={editing} error={errors.educationYear} />
-            </div>
-            <p className="doctor-profile-demo-caption">Sample education information for demonstration only; credentials are not verified.</p>
-          </ProfileSection>
-
-          <ProfileSection eyebrow="CAREER" title="Professional Experience">
-            <div className="doctor-profile-fields">
-              <ProfileField id="doctor-experience-title" label="Position / Role" value={activeProfile.experienceTitle} onChange={updateDraft('experienceTitle')} editing={editing} error={errors.experienceTitle} />
-              <ProfileField id="doctor-experience-organization" label="Organization" value={activeProfile.experienceOrganization} onChange={updateDraft('experienceOrganization')} editing={editing} error={errors.experienceOrganization} />
-              <ProfileField id="doctor-experience-period" label="Period" value={activeProfile.experiencePeriod} onChange={updateDraft('experiencePeriod')} editing={editing} error={errors.experiencePeriod} />
-            </div>
-            <p className="doctor-profile-demo-caption">Sample experience information for demonstration only.</p>
-          </ProfileSection>
-
-          <ProfileSection eyebrow="ABOUT" title="Biography">
-            <ProfileField id="doctor-biography" label="Professional Biography" value={activeProfile.biography} onChange={updateDraft('biography')} editing={editing} error={errors.biography} multiline />
-          </ProfileSection>
-
-          {editing && <div className="doctor-profile-actions"><button type="button" className="patient-profile-cancel" onClick={cancelEditing}>Cancel</button><button type="submit" className="patient-primary-action">Save Changes</button></div>}
-        </form>
-
-        <form className="doctor-profile-panel doctor-profile-password-panel" onSubmit={changePassword} noValidate>
-          <div className="doctor-profile-section-heading"><div><span className="patient-overline">ACCOUNT SECURITY</span><h2>Change Password</h2><p>Demo validation only; password updates require backend account services.</p></div></div>
-          <div className="doctor-profile-password-fields">
-            <PasswordField id="doctor-current-password" label="Current Password" value={password.current} onChange={updatePassword('current')} error={passwordErrors.current} autoComplete="current-password" visible={passwordVisibility.current} onToggle={() => setPasswordVisibility(current => ({ ...current, current: !current.current }))} />
-            <PasswordField id="doctor-new-password" label="New Password" value={password.next} onChange={updatePassword('next')} error={passwordErrors.next} autoComplete="new-password" visible={passwordVisibility.next} onToggle={() => setPasswordVisibility(current => ({ ...current, next: !current.next }))} />
-            <PasswordField id="doctor-confirm-password" label="Confirm New Password" value={password.confirm} onChange={updatePassword('confirm')} error={passwordErrors.confirm} autoComplete="new-password" visible={passwordVisibility.confirm} onToggle={() => setPasswordVisibility(current => ({ ...current, confirm: !current.confirm }))} />
-          </div>
-          {passwordNotice && <p className="doctor-profile-notice" role="status">{passwordNotice}</p>}
-          <div className="doctor-profile-actions"><button type="submit" className="patient-primary-action">Change Password</button></div>
-        </form>
-      </main>
+          </header>
+          <ul className="doctor-profile-page-checklist">
+            {checklist.map(item => <li key={item.label} className={item.complete ? 'is-complete' : undefined}>
+              <span className="doctor-profile-page-checklist-icon" aria-hidden="true">
+                <Icon name={item.complete ? 'check' : 'plus'} size={11} />
+              </span>
+              <span>{item.label}</span>
+              <span className="doctor-profile-page-checklist-state">{item.complete ? 'Complete' : 'To add'}</span>
+            </li>)}
+          </ul>
+          <p style={{ marginTop: 'var(--space-sm, 0.75rem)' }}><a href="/doctor/qualifications">Open Qualifications</a></p>
+        </section>
+      </aside>
     </div>
   </div>
 }

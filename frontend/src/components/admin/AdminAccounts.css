@@ -1,0 +1,72 @@
+.admin-accounts-dashboard .patient-dashboard-main{max-width:1280px;min-width:0}
+.admin-accounts-card{min-width:0;margin-top:24px;overflow:hidden;border:1px solid #e8ebe3;border-radius:16px;background:#fff;box-shadow:0 10px 28px #2427200a}
+.admin-accounts-card-heading{display:flex;align-items:center;gap:13px;padding:20px 23px;border-bottom:1px solid #eff0ec}
+.admin-accounts-heading-icon,.admin-accounts-empty-icon{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:12px;background:#f1f5ea;color:#718d4a}
+.admin-accounts-card-heading h2{margin:0;color:#292a26;font:var(--font-weight-semibold) var(--font-size-subheading)/1.25 var(--font-family-heading)}
+.admin-accounts-card-heading p{margin:4px 0 0;color:#777a72;font-size:var(--font-size-caption)}
+.admin-accounts-feedback,.admin-accounts-list-error{margin:16px 22px 0;padding:11px 13px;border-radius:9px;font-size:var(--font-size-body-small);line-height:1.5}
+.admin-accounts-feedback.success{border:1px solid #dfead2;background:#f5f9ef;color:#536d3b}
+.admin-accounts-feedback.error,.admin-accounts-list-error{border:1px solid #f0d8d4;background:#fff7f5;color:#9e4c44}
+.admin-accounts-list-error{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.admin-accounts-list-error p{margin:0}
+.admin-accounts-list-error button{padding:7px 10px;border:1px solid #ead3cf;border-radius:7px;background:#fff;color:#934d45;font-weight:var(--font-weight-semibold);white-space:nowrap}
+.admin-accounts-table-wrap{width:100%;min-width:0;overflow-x:auto}
+.admin-accounts-table{width:100%;min-width:0;border-collapse:collapse;text-align:left}
+.admin-accounts-table th{padding:12px 20px;background:#fafbf8;color:#82867d;font-size:var(--font-size-micro);font-weight:var(--font-weight-semibold);letter-spacing:.55px;text-transform:uppercase}
+.admin-accounts-table td{padding:15px 20px;border-top:1px solid #f0f1ed;color:#5d6157;font-size:var(--font-size-body-small);vertical-align:middle}
+.admin-accounts-table th:first-child,.admin-accounts-table td:first-child{padding-left:23px}
+.admin-accounts-table th:last-child,.admin-accounts-table td:last-child{padding-right:23px;text-align:right}
+.admin-accounts-table tbody tr:hover{background:#fcfdfb}
+.admin-account-name,.admin-account-email{display:block;max-width:390px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-account-name{color:#353830;font-weight:var(--font-weight-semibold)}
+.admin-account-email{margin-top:4px;color:#81857b;font-size:var(--font-size-caption)}
+.admin-account-status{display:inline-flex;align-items:center;gap:7px;padding:6px 9px;border-radius:20px;font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold);text-transform:capitalize;white-space:nowrap}
+.admin-account-status>i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.admin-account-status.active{background:#eef5e7;color:#5d7e3e}
+.admin-account-status.inactive{background:#f1f2ef;color:#777b72}
+.admin-account-status.other{background:#fff4e8;color:#9a6b30}
+.admin-account-action{min-width:98px;min-height:36px;padding:0 12px;border:1px solid;border-radius:8px;font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold);transition:background .16s ease}
+.admin-account-action.activate{border-color:#dbe8ca;background:#f5f9ef;color:#58733c}
+.admin-account-action.activate:hover:not(:disabled){background:#eaf3dc}
+.admin-account-action.deactivate{border-color:#ead3cf;background:#fff7f5;color:#9c4d45}
+.admin-account-action.deactivate:hover:not(:disabled){background:#ffebe7}
+.admin-account-action:disabled{opacity:.62;cursor:wait}
+.admin-account-no-action{color:#999c94;font-size:var(--font-size-caption)}
+.admin-accounts-pagination{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:15px 22px;border-top:1px solid #eff0ec;color:#777a72;font-size:var(--font-size-caption)}
+.admin-accounts-pagination>div{display:flex;gap:8px}
+.admin-accounts-pagination button{min-height:36px;padding:0 12px;border:1px solid #e3e6dd;border-radius:8px;background:#fff;color:#51564b;font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold)}
+.admin-accounts-pagination button:hover:not(:disabled){background:#f7f9f3}
+.admin-accounts-pagination button:disabled{opacity:.48;cursor:not-allowed}
+.admin-accounts-state{min-height:220px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;color:#777d70}
+.admin-accounts-state p{margin:0;font-size:var(--font-size-body-small)}
+.admin-accounts-empty-icon{width:48px;height:48px}
+.admin-accounts-empty h3{margin:4px 0 0;color:#42463d;font-size:var(--font-size-label);font-weight:var(--font-weight-semibold)}
+.admin-accounts-empty p{color:#83877d}
+.admin-account-action:focus-visible,.admin-accounts-pagination button:focus-visible,.admin-accounts-list-error button:focus-visible{outline:2px solid #799a4e;outline-offset:2px}
+
+@media(max-width:700px){
+  .admin-accounts-dashboard .patient-dashboard-shell{grid-template-columns:minmax(0,1fr)}
+  .admin-sidebar>nav{min-width:0;max-width:100%;overflow-x:auto;justify-content:flex-start;scrollbar-width:thin}
+  .admin-sidebar>nav>a{flex:0 0 auto}
+  .admin-accounts-card{margin-top:19px}
+  .admin-accounts-card-heading{padding:17px}
+  .admin-accounts-table{table-layout:fixed}
+  .admin-accounts-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  .admin-accounts-table,.admin-accounts-table tbody,.admin-accounts-table tr,.admin-accounts-table td{display:block;width:100%}
+  .admin-accounts-table tr{position:relative;padding:13px 15px;border-top:1px solid #eff0ec}
+  .admin-accounts-table td,.admin-accounts-table th:first-child,.admin-accounts-table td:first-child,.admin-accounts-table th:last-child,.admin-accounts-table td:last-child{padding:5px 0;border:0;text-align:left}
+  .admin-accounts-table td[data-label="Admin"]{padding-bottom:9px}
+  .admin-accounts-table td[data-label="Created"]{font-size:var(--font-size-caption)}
+  .admin-accounts-table td[data-label="Action"]{position:absolute;right:15px;bottom:15px;width:auto;padding:0}
+  .admin-account-name,.admin-account-email{max-width:calc(100% - 115px)}
+  .admin-account-status{margin:2px 0}
+  .admin-accounts-pagination{padding:13px 15px}
+  .admin-accounts-feedback,.admin-accounts-list-error{margin-inline:14px}
+}
+
+@media(max-width:420px){
+  .admin-accounts-pagination{align-items:flex-start;flex-direction:column}
+  .admin-accounts-pagination>div{width:100%}
+  .admin-accounts-pagination button{flex:1}
+  .admin-accounts-list-error{align-items:flex-start;flex-direction:column}
+}

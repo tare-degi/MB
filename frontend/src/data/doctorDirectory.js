@@ -1,15 +1,16 @@
 // ---------------------------------------------------------------------------
 // Carepoint doctor directory — shared data source (DEMO)
 // ---------------------------------------------------------------------------
-// This is the single source of truth for doctors used by the public directory
-// (/doctors, the home page, the patient dashboard) AND the admin doctor list.
-// Keeping one list avoids a disconnected admin copy that drifts from the site.
+// This is the demo doctor data source used by the public directory fallback,
+// the home page, the patient dashboard, and the admin doctor list. Keeping one
+// demo list avoids a disconnected admin copy that drifts from the site. The
+// read-only public API is a separate source (src/api/doctors.js +
+// src/data/doctorMapper.js) and is never merged with these demo records.
 //
-// The project is frontend-only: there is no backend, database, or API, and the
-// registration form does not create accounts yet. Doctors added by an admin are
-// therefore held in sessionStorage for the current browser session only. Nothing
-// is sent to a server, no login account is created, and no credential is
-// verified just because a record was added.
+// The demo directory is browser-local: the registration form does not create
+// accounts, and doctors added by an admin are held in sessionStorage for the
+// current browser session only. Nothing is sent to a server, no login account
+// is created, and no credential is verified just because a record was added.
 //
 // Doctors can also submit professional documents for review
 // (src/data/doctorSubmissions.js). A submission that is not APPROVED keeps the
@@ -176,7 +177,35 @@ export function addDirectoryDoctor(record) {
 // Distinct specialties across the given doctors, used for directory filters so
 // newly added doctors are searchable by their specialty.
 export function specialtiesOf(doctors = loadDirectoryDoctors()) {
-  return [...new Set(doctors.map(doctor => doctor.specialty).filter(Boolean))]
+  const names = []
+  const seen = new Set()
+  for (const doctor of doctors) {
+    const specialties = Array.isArray(doctor.specialties) ? doctor.specialties : []
+    const candidates = [...specialties, doctor.specialty]
+    for (const value of candidates) {
+      const name = typeof value === 'string' ? value.trim() : ''
+      const key = name.toLocaleLowerCase()
+      if (name && !seen.has(key)) {
+        seen.add(key)
+        names.push(name)
+      }
+    }
+  }
+  return names
+}
+
+// Records produced by the API mapping helper (src/data/doctorMapper.js) carry
+// source: 'api'. They are deliberately kept distinct from the demo directory:
+// the public API publishes no verification, ratings, schedule or booking data,
+// so API doctors must never inherit demo-only behaviour.
+export function isApiDoctor(doctor) {
+  return doctor?.source === 'api'
+}
+
+// The API does not publish verification. A null verification means "unknown",
+// which must not be rendered as verified or as pending.
+export function isVerificationUnknown(doctor) {
+  return doctor?.verification === null
 }
 
 // A doctor whose credentials await admin review must never be shown as verified

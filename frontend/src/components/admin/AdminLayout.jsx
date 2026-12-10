@@ -1,6 +1,7 @@
 import { Icon } from '../patient/PatientDashboard.jsx'
-import { useAuth } from '../../context/AuthContext.jsx'
+import { LogoutButton } from '../common/LogoutButton.jsx'
 import { adminSections } from './adminDemoData.js'
+import { useAuth } from '../../context/AuthContext.jsx'
 
 // Icons used only by the admin area. Common glyphs fall back to the shared
 // <Icon /> component so the admin UI stays visually consistent with the rest
@@ -27,10 +28,27 @@ export function AdminIcon({ name, size = 20 }) {
 }
 
 export function AdminSidebar({ activeSection = 'dashboard' }) {
+  const { isSuperAdmin } = useAuth()
+  const sections = isSuperAdmin
+    ? [...adminSections, {
+      key: 'invitations',
+      label: 'Admin invitations',
+      route: '/admin/invitations',
+      icon: 'users',
+      status: 'ready',
+    }, {
+      key: 'accounts',
+      label: 'Admin accounts',
+      route: '/admin/accounts',
+      icon: 'users',
+      status: 'ready',
+    }]
+    : adminSections
+
   return <aside className="patient-sidebar admin-sidebar" aria-label="Admin navigation">
     <span className="patient-sidebar-label">ADMIN MENU</span>
     <nav>
-      {adminSections.map(section => {
+      {sections.map(section => {
         const isActive = activeSection === section.key
         return <a
           key={section.key}
@@ -49,13 +67,12 @@ export function AdminSidebar({ activeSection = 'dashboard' }) {
 }
 
 export function AdminHeader() {
-  const { logout } = useAuth()
   return <header className="patient-dashboard-topbar admin-dashboard-topbar">
     <a href="/" className="patient-brand" aria-label="Carepoint home"><span>+</span>Carepoint</a>
     <div className="patient-topbar-actions">
       <a href="/" className="patient-notification-button" aria-label="View the public site"><AdminIcon name="home" /></a>
       <a href="/admin/settings" className="patient-avatar-link" aria-label="Administrator profile"><span className="patient-avatar admin-avatar">AD</span><span className="patient-avatar-name"><b>Administrator</b><small>System administrator</small></span><span className="patient-avatar-chevron"><Icon name="chevronDown" size={16} /></span></a>
-      <button className="nav-logout" onClick={logout} type="button">Logout</button>
+      <LogoutButton />
     </div>
   </header>
 }

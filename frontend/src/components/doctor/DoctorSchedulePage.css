@@ -1,0 +1,101 @@
+.doctor-schedule-day legend{float:none;width:auto;height:auto;overflow:visible;margin:0;color:#393c35;font-size:var(--font-size-label);font-weight:var(--font-weight-semibold)}
+.doctor-schedule-page{max-width:1080px;margin:0 auto;padding:0 16px}
+.doctor-schedule-page .doctor-workspace-heading{margin-bottom:18px}
+.doctor-schedule-page .doctor-workspace-heading h1{margin:9px 0 5px;color:#292b26;font:var(--font-weight-semibold) var(--font-size-page-title)/1.1 var(--font-family-heading);letter-spacing:-1.1px}
+.doctor-schedule-dirty{flex:0 0 auto;padding:7px 10px;border-radius:20px;font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold)}
+.doctor-schedule-dirty.saved{background:#eff5e7;color:#5f7e3f}
+.doctor-schedule-dirty.unsaved{background:#fff4e7;color:#9c7641}
+.doctor-schedule-info{margin:0 0 16px;padding:12px 14px;border:1px solid #e8ece2;border-radius:10px;background:#fbfcfa;color:#777c72;font-size:var(--font-size-caption);line-height:1.55}
+.doctor-schedule-list{display:flex;flex-direction:column;gap:10px}
+.doctor-schedule-day{display:grid;grid-template-columns:minmax(135px,.75fr) minmax(150px,.8fr) minmax(260px,1.3fr);align-items:center;gap:12px 18px;min-width:0;margin:0;padding:14px 16px;border:1px solid #eceee8;border-radius:12px;background:#fff;box-shadow:0 5px 16px #23251d05}
+.doctor-schedule-day legend{float:left;width:0;height:0;overflow:hidden}
+.doctor-schedule-day:disabled{opacity:.72}
+.doctor-schedule-toggle{display:flex;align-items:center;gap:9px;min-height:40px;color:#656a60;font-size:var(--font-size-caption);font-weight:var(--font-weight-medium);cursor:pointer}
+.doctor-schedule-toggle input{position:absolute;width:1px;height:1px;opacity:0}
+.doctor-schedule-toggle-track{position:relative;width:38px;height:22px;flex:0 0 38px;border-radius:20px;background:#d8dcd3;transition:background .16s}
+.doctor-schedule-toggle-track i{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #20231c30;transition:transform .16s}
+.doctor-schedule-toggle input:checked+.doctor-schedule-toggle-track{background:#88a858}
+.doctor-schedule-toggle input:checked+.doctor-schedule-toggle-track i{transform:translateX(16px)}
+.doctor-schedule-toggle input:focus-visible+.doctor-schedule-toggle-track{outline:2px solid #526c37;outline-offset:3px}
+.doctor-schedule-toggle input:disabled~span{cursor:default}
+.doctor-schedule-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.doctor-schedule-times label{display:flex;flex-direction:column;gap:5px;color:#858980;font-size:var(--font-size-micro);font-weight:var(--font-weight-medium)}
+.doctor-schedule-times input{width:100%;min-height:39px;padding:0 9px;border:1px solid #e3e7dd;border-radius:8px;background:#fff;color:#373a33;font:var(--font-weight-medium) var(--font-size-caption) var(--font-family-body)}
+.doctor-schedule-times input:focus-visible{outline:2px solid #7f9c56;outline-offset:2px;border-color:#7f9c56}
+.doctor-schedule-times input:disabled{background:#f5f6f3;color:#a0a39d;cursor:not-allowed}
+.doctor-schedule-times input[aria-invalid=true]{border-color:#bd6d56}
+.doctor-schedule-field-error{grid-column:1/-1;margin:0;color:#a34943;font-size:var(--font-size-caption);line-height:1.45}
+.doctor-schedule-state{padding:18px;border:1px solid #e7ebe1;border-radius:12px;background:#fff;color:#60655b;line-height:1.55}
+.doctor-schedule-state p{margin:0}
+.doctor-schedule-state.error{border-color:#f0dfd9;background:#fffaf8}
+.doctor-schedule-actions{display:flex;justify-content:flex-end;margin-top:16px}
+.doctor-schedule-actions button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.doctor-schedule-save-error,.doctor-schedule-save-success{margin:14px 0 0;padding:11px 13px;border:1px solid;border-radius:9px;font-size:var(--font-size-caption);line-height:1.5}
+.doctor-schedule-save-error{border-color:#f0dfd9;background:#fff7f4;color:#a34943}
+.doctor-schedule-save-success{border-color:#dfe8d4;background:#f5f9ef;color:#617a45}
+.doctor-schedule-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.doctor-schedule-stat-card{padding:18px 16px;border:1px solid #eceee8;border-radius:12px;background:#fff;box-shadow:0 5px 16px #23251d06}
+.doctor-schedule-stat-label{display:block;color:#858980;font-size:var(--font-size-caption);font-weight:var(--font-weight-medium)}
+.doctor-schedule-stat-value{display:block;margin-top:6px;color:#30332c;font:var(--font-weight-bold) var(--font-size-section-title)/1.1 var(--font-family-heading)}
+.doctor-schedule-copy-section{margin-top:15px;padding:21px;border:1px solid #eceee8;border-radius:14px;background:#fff;box-shadow:0 5px 16px #23251d06}
+.doctor-schedule-copy-section .patient-overline{display:block;margin-bottom:8px}
+.doctor-schedule-copy-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.doctor-schedule-copy-controls label{display:block;margin-bottom:6px;color:#858980;font-size:var(--font-size-caption)}
+.doctor-schedule-copy-controls select{width:180px;min-height:40px;padding:0 11px;border:1px solid #e3e7dd;border-radius:10px;background:#fff;color:#373a33;font:var(--font-weight-medium) var(--font-size-label) var(--font-family-body);outline:0}
+.doctor-schedule-copy-controls select:focus{border-color:#91ad66;box-shadow:0 0 0 2px #b8d88b35}
+.doctor-schedule-copy-button{min-height:40px;padding:0 16px;border:1px solid #caff54;border-radius:8px;background:#caff54;color:#303b23;font:var(--font-weight-medium) var(--font-size-caption) var(--font-family-body);cursor:pointer;transition:background .18s,border-color .18s}
+.doctor-schedule-copy-button:hover:not(:disabled){border-color:#b8ed3b;background:#b8ed3b}
+.doctor-schedule-copy-button:disabled{opacity:.65;cursor:default}
+.doctor-schedule-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.doctor-schedule-stat-card{padding:18px 16px;border:1px solid #eceee8;border-radius:12px;background:#fff;box-shadow:0 5px 16px #23251d06}
+.doctor-schedule-stat-label{display:block;color:#858980;font-size:var(--font-size-caption);font-weight:var(--font-weight-medium)}
+.doctor-schedule-stat-value{display:block;margin-top:6px;color:#30332c;font:var(--font-weight-bold) var(--font-size-section-title)/1.1 var(--font-family-heading)}
+.doctor-schedule-copy-section{margin-top:15px;padding:21px;border:1px solid #eceee8;border-radius:14px;background:#fff;box-shadow:0 5px 16px #23251d06}
+.doctor-schedule-copy-section .patient-overline{display:block;margin-bottom:8px}
+.doctor-schedule-copy-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.doctor-schedule-copy-controls label{display:block;margin-bottom:6px;color:#858980;font-size:var(--font-size-caption)}
+.doctor-schedule-copy-controls select{width:180px;min-height:40px;padding:0 11px;border:1px solid #e3e7dd;border-radius:10px;background:#fff;color:#373a33;font:var(--font-weight-medium) var(--font-size-label) var(--font-family-body);outline:0}
+.doctor-schedule-copy-controls select:focus{border-color:#91ad66;box-shadow:0 0 0 2px #b8d88b35}
+.doctor-schedule-copy-button{min-height:40px;padding:0 16px;border:1px solid #caff54;border-radius:8px;background:#caff54;color:#303b23;font:var(--font-weight-medium) var(--font-size-caption) var(--font-family-body);cursor:pointer;transition:background .18s,border-color .18s}
+.doctor-schedule-copy-button:hover:not(:disabled){border-color:#b8ed3b;background:#b8ed3b}
+.doctor-schedule-copy-button:disabled{opacity:.65;cursor:default}
+@media(max-width:700px){.doctor-schedule-summary{grid-template-columns:1fr}.doctor-schedule-copy-controls{flex-direction:column;align-items:flex-start}.doctor-schedule-copy-controls label{width:100%}.doctor-schedule-copy-controls select{width:100%}.doctor-schedule-copy-button{width:100%}}
+@media(max-width:700px){.doctor-schedule-page .doctor-workspace-heading{align-items:flex-start}.doctor-schedule-day{grid-template-columns:1fr}.doctor-schedule-times{grid-column:1/-1}.doctor-schedule-field-error{grid-column:1/-1}}
+@media(max-width:420px){.doctor-schedule-day{grid-template-columns:1fr;padding:12px}.doctor-schedule-day legend{width:auto;height:auto;float:none;overflow:visible;margin-bottom:2px;color:#393c35;font-size:var(--font-size-label);font-weight:var(--font-weight-semibold)}.doctor-schedule-toggle{min-height:34px}.doctor-schedule-dirty{font-size:var(--font-size-micro)}.doctor-schedule-page .doctor-workspace-heading h1{font-size:var(--font-size-section-title);letter-spacing:-.6px}}
+
+.doctor-date-builder-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;margin-bottom:20px}
+.doctor-date-calendar-card,.doctor-date-windows-card{padding:18px;border:1px solid #eceee8;border-radius:14px;background:#fff;box-shadow:0 5px 16px #23251d06}
+.doctor-date-month-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;color:#292b26}
+.doctor-date-nav-btn{padding:6px 12px;border:1px solid #dce2d4;border-radius:8px;background:#f7f9f4;color:#39422e;font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold);cursor:pointer}
+.doctor-date-nav-btn:disabled{opacity:.45;cursor:not-allowed}
+.doctor-date-bulk-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.doctor-date-bulk-btn{padding:5px 9px;border:1px solid #e2e6dc;border-radius:7px;background:#fafbf8;color:#4f5745;font-size:var(--font-size-micro);font-weight:var(--font-weight-medium);cursor:pointer}
+.doctor-date-bulk-btn:hover:not(:disabled){background:#eff4e7;border-color:#c6d5b1}
+.doctor-date-bulk-btn.clear{color:#a34943;border-color:#f0d6d3;background:#fff8f7}
+.doctor-date-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.doctor-date-weekday{text-align:center;color:#858980;font-size:var(--font-size-micro);font-weight:var(--font-weight-semibold);padding-bottom:4px}
+.doctor-date-cell{position:relative;min-height:40px;display:grid;place-items:center;border:1px solid #e7ebe1;border-radius:8px;background:#fff;color:#2e312a;font-size:var(--font-size-caption);font-weight:var(--font-weight-medium);cursor:pointer}
+.doctor-date-cell.empty{border:0;background:transparent;cursor:default}
+.doctor-date-cell:disabled{background:#f5f6f3;color:#b2b6ad;cursor:not-allowed}
+.doctor-date-cell.published{border-color:#b8ce96;background:#f4f9ec}
+.doctor-date-cell.selected{border-color:#64803d;background:#caff54;color:#22261c;font-weight:var(--font-weight-bold)}
+.doctor-date-dot{position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:#5d7d34}
+.doctor-date-subnote{margin:6px 0 12px;color:#777c72;font-size:var(--font-size-caption);line-height:1.45}
+.doctor-date-windows-list{display:flex;flex-direction:column;gap:10px}
+.doctor-date-window-row{display:flex;align-items:flex-end;gap:10px}
+.doctor-date-window-row label{flex:1;display:flex;flex-direction:column;gap:4px;color:#72776c;font-size:var(--font-size-micro)}
+.doctor-date-window-row input{min-height:38px;padding:0 8px;border:1px solid #e3e7dd;border-radius:8px;font-size:var(--font-size-caption)}
+.doctor-date-remove-win,.doctor-date-add-win{padding:7px 10px;border:1px solid #e2e6dc;border-radius:8px;background:#fafbf8;color:#4f5745;font-size:var(--font-size-micro);font-weight:var(--font-weight-semibold);cursor:pointer}
+.doctor-date-add-win{margin-top:10px}
+.doctor-date-preview{margin-top:14px;padding:11px 12px;border:1px solid #e7ebe1;border-radius:10px;background:#fbfcfa;font-size:var(--font-size-caption)}
+.doctor-date-preview p,.doctor-date-preview ul{margin:6px 0 0;padding:0;list-style:none;color:#62675c}
+.doctor-date-preview li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed #eceee8}
+.doctor-date-preview li:last-child{border-bottom:0}
+.doctor-published-section{margin-top:8px;padding:18px;border:1px solid #eceee8;border-radius:14px;background:#fff}
+.doctor-published-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.doctor-published-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #eceee8;border-radius:10px;background:#fcfdfb}
+.doctor-published-date{font-weight:var(--font-weight-semibold);color:#2c2f28;font-size:var(--font-size-label)}
+.doctor-published-time{color:#5a6946;font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold)}
+.doctor-published-actions,.doctor-published-edit{display:flex;align-items:center;gap:8px}
+.doctor-published-edit input{min-height:34px;padding:0 8px;border:1px solid #dce2d4;border-radius:7px}
+@media(max-width:850px){.doctor-date-builder-grid{grid-template-columns:1fr}}
